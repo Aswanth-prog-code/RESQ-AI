@@ -36,7 +36,9 @@ import type {
   DamageParcel,
   MapMarker,
   SeverityFilterValue,
+  SitrepReport,
   TriageDirective,
+  VisionAnalysisResult,
   VisionDetection,
   VoiceCommandResponse,
 } from "../../types/resq";
@@ -90,16 +92,11 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
     "Brahmaputra Delta — Sector 4 Flash Flood Surge (+0.4m/hr)"
   );
 
+  const [latestVisionAssessment, setLatestVisionAssessment] =
+    useState<VisionAnalysisResult | null>(null);
   const [sitrepLoading, setSitrepLoading] = useState(false);
   const [sitrepError, setSitrepError] = useState<string | null>(null);
-  const [sitrepData, setSitrepData] = useState<{
-    capHeadline: string;
-    urgency: string;
-    severity: string;
-    executiveSummary: string;
-    infrastructureStatus: string;
-    nextOperationalWindow: string;
-  } | null>(null);
+  const [sitrepData, setSitrepData] = useState<SitrepReport | null>(null);
 
   const [autoRefreshSec, setAutoRefreshSec] = useState(15);
   const [sarAutoFallback, setSarAutoFallback] = useState(true);
@@ -116,6 +113,17 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
     updateClock();
     const timer = setInterval(updateClock, 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        setNotificationsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
   const appendAuditEvent = (
@@ -271,10 +279,31 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          incidentName: "Cyclone Vajra — Delta Sector Inundation",
+          incidentName: "Cyclone Vajra — Delta Sector Inundation (DEMO DATA)",
           sector: "Brahmaputra Basin (26.5780° N, 92.8777° E)",
           activeDispatches: activeCount,
-          affectedPopulation: "142,800",
+          affectedPopulation: "142,800 (Simulated Demo)",
+          markersSummary: markers.map((m) => ({
+            title: m.title,
+            severity: m.severity,
+            coordinates: m.coordinates,
+            damageInfo: m.damageInfo,
+            recommendedAction: m.recommendedAction,
+          })),
+          directivesSummary: directives.map((d) => ({
+            priority: d.priority,
+            title: d.title,
+            status: d.status,
+            recommendedAction: d.recommendedAction,
+          })),
+          visionSummary: latestVisionAssessment
+            ? {
+                overallSeverity: latestVisionAssessment.overallSeverity,
+                ems98Grade: latestVisionAssessment.ems98Grade,
+                summary: latestVisionAssessment.summary,
+                recommendedAction: latestVisionAssessment.recommendedAction,
+              }
+            : null,
         }),
       });
       const contentType = res.headers.get("content-type") || "";
@@ -289,7 +318,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
         setSitrepError(data.error || "Unable to generate SITREP.");
         return;
       }
-      setSitrepData(data.sitrep);
+      setSitrepData(data.sitrep as SitrepReport);
       appendAuditEvent(
         "OASIS CAP ENGINE",
         "SITREP READY",
@@ -301,6 +330,68 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
     } finally {
       setSitrepLoading(false);
     }
+  };
+
+  const downloadSitrepText = () => {
+    if (!sitrepData) return;
+    const generatedAt = sitrepData.generatedAtUtc || new Date().toISOString();
+    const lines = [
+      "====================================================================",
+      "RESQ AI — SITUATION REPORT (SITREP) [DEMO / SIMULATION EXERCISE]",
+      "====================================================================",
+      `Headline:        ${sitrepData.capHeadline}`,
+      `Location:        ${sitrepData.incidentLocation}`,
+      `Severity:        ${sitrepData.severity}`,
+      `Urgency:         ${sitrepData.urgency}`,
+      `Generated (UTC): ${generatedAt}`,
+      `AI Model:        ${sitrepData.modelUsed || "Gemini API"}`,
+      "",
+      "NOTICE: Built-in map locations and telemetry represent DEMO DATA.",
+      "Recommendations are decision-support guidance, not live dispatch.",
+      "",
+      "1. INCIDENT SUMMARY",
+      "--------------------------------------------------------------------",
+      sitrepData.executiveSummary,
+      "",
+      "2. STRUCTURED DAMAGE & HAZARD OBSERVATIONS",
+      "--------------------------------------------------------------------",
+      ...(sitrepData.keyObservations ?? []).map((obs, i) => `${i + 1}. ${obs}`),
+      "",
+      "3. INFRASTRUCTURE STATUS",
+      "--------------------------------------------------------------------",
+      sitrepData.infrastructureStatus,
+      "",
+      "4. SEVERITY-BASED EMERGENCY RECOMMENDATIONS",
+      "--------------------------------------------------------------------",
+      ...(sitrepData.recommendations ?? []).map((rec, i) => `${i + 1}. ${rec}`),
+      "",
+      "5. NEXT OPERATIONAL REVIEW WINDOW",
+      "--------------------------------------------------------------------",
+      sitrepData.nextOperationalWindow,
+      "",
+    ];
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/plain;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `resq-ai-sitrep-${generatedAt.slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadSitrepJson = () => {
+    if (!sitrepData) return;
+    const blob = new Blob([JSON.stringify(sitrepData, null, 2)], {
+      type: "application/json;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "resq-ai-sitrep.json";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const exportAuditCsv = () => {
@@ -370,17 +461,36 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
       {/* 5. EMERGENCY RESPONSE & TRIAGE ACTION DESK */}
       <section className="lg:col-span-7 rounded-lg bg-surface-container-low border border-outline-variant/30 p-4 shadow-xl flex flex-col justify-between gap-4">
         <div className="space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
             <div className="flex items-center gap-2">
-              <Share2 className="w-5 h-5 text-error" />
-              <h3 className="font-display text-base font-semibold text-on-surface">
-                Tactical Triage &amp; Resource Dispatch
-              </h3>
+              <Share2 className="w-5 h-5 text-error" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-on-surface">
+                Tactical Triage &amp; Response Recommendations
+              </h2>
+              <span className="px-1.5 py-0.5 rounded bg-tertiary-container/15 border border-tertiary-container/40 font-mono text-[9px] font-bold text-tertiary-container">
+                DEMO SIMULATION
+              </span>
             </div>
             <span className="font-mono text-xs text-error font-bold tabular-nums">
-              {pendingCount} PENDING DIRECTIVES
+              {pendingCount} PENDING · PLANNING ONLY
             </span>
           </div>
+
+          {latestVisionAssessment && (
+            <div className="p-2.5 rounded bg-primary-container/10 border border-primary-container/35 text-xs space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                <span className="text-primary font-bold">
+                  LATEST IMAGE ASSESSMENT LINKED ({latestVisionAssessment.overallSeverity})
+                </span>
+                <span className="text-secondary">
+                  {latestVisionAssessment.ems98Grade}
+                </span>
+              </div>
+              <p className="text-on-surface font-medium">
+                {latestVisionAssessment.recommendedAction}
+              </p>
+            </div>
+          )}
 
           <div className="space-y-2.5">
             {filteredDirectives.map((dir) => {
@@ -492,15 +602,20 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
       <section className="lg:col-span-5 rounded-lg bg-surface-container-low border border-outline-variant/30 p-4 shadow-xl flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between pb-2 border-b border-outline-variant/20">
-            <h3 className="font-display text-base font-semibold text-on-surface">
+            <h2 className="font-display text-base font-semibold text-on-surface">
               Live Operational Audit Feed
-            </h3>
+            </h2>
             <span className="font-mono text-[11px] text-secondary">
               STREAM SYNC
             </span>
           </div>
 
-          <div className="flex flex-col gap-2 mt-3 overflow-y-auto max-h-[380px] pr-1">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Live Operational Audit Feed"
+            className="flex flex-col gap-2 mt-3 overflow-y-auto max-h-[380px] pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded"
+          >
             {filteredEvents.map((evt) => {
               const toneClass =
                 evt.tone === "error"
@@ -551,10 +666,10 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-outline-variant/20">
         <div>
           <div className="flex items-center gap-2">
-            <Bot className="w-5 h-5 text-primary-container" />
-            <h3 className="font-display text-base font-semibold text-on-surface">
+            <Bot className="w-5 h-5 text-primary-container" aria-hidden="true" />
+            <h2 className="font-display text-base font-semibold text-on-surface">
               Autonomous Synthetic Agent Mesh
-            </h3>
+            </h2>
           </div>
           <p className="text-xs text-on-surface-variant mt-0.5">
             Real-time collaborative AI agents executing decentralized disaster
@@ -591,7 +706,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
             value={customScenario}
             onChange={(e) => setCustomScenario(e.target.value)}
             aria-label="Sector scenario for multi-agent consensus"
-            className="flex-1 rounded bg-surface-container-lowest border border-outline-variant/40 px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary-container"
+            className="flex-1 rounded bg-surface-container-lowest border border-outline-variant/40 px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary-container focus-visible:ring-2 focus-visible:ring-primary-container"
           />
           <button
             type="button"
@@ -605,15 +720,21 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
       )}
 
       {orchestrationError && (
-        <div className="flex items-center gap-2 p-3 rounded bg-error-container/30 border border-error/40 text-error text-xs">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div
+          role="alert"
+          className="flex items-center gap-2 p-3 rounded bg-error-container/30 border border-error/40 text-error text-xs"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{orchestrationError}</span>
         </div>
       )}
 
       {orchestrationNote && !orchestrationError && (
-        <div className="flex items-start gap-2 p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary text-xs">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+        <div
+          aria-live="polite"
+          className="flex items-start gap-2 p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary text-xs"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span className="text-on-surface">{orchestrationNote}</span>
         </div>
       )}
@@ -664,9 +785,17 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
   return (
     <APIProvider apiKey={googleMapsApiKey} libraries={["marker"]}>
       <div className="min-h-screen bg-surface text-on-surface flex">
+      <a
+        href="#command-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded focus:bg-primary-container focus:text-on-primary focus:font-display focus:text-xs focus:font-bold focus:shadow-xl"
+      >
+        Skip to main content
+      </a>
+
       {/* Mobile Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
+          aria-hidden="true"
           className="fixed inset-0 z-40 bg-black/60 lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
@@ -674,6 +803,8 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
 
       {/* SIDEBAR NAVIGATION */}
       <aside
+        id="command-sidebar"
+        aria-label="Command Centre Navigation"
         className={`fixed left-0 top-0 bottom-0 w-72 bg-surface-container-lowest z-50 flex flex-col justify-between border-r border-outline-variant/30 shadow-2xl transition-transform duration-200 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
@@ -696,7 +827,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                 className="lg:hidden p-1 text-on-surface-variant hover:text-on-surface"
                 aria-label="Close sidebar"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -715,6 +846,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={active ? "page" : undefined}
                   onClick={() => {
                     setActiveUnit(item.id);
                     setMobileMenuOpen(false);
@@ -725,7 +857,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                       : "text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface border border-transparent"
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="font-display text-sm">{item.label}</span>
                 </button>
               );
@@ -770,18 +902,24 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
               onClick={() => setMobileMenuOpen(true)}
               className="lg:hidden p-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
               aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="command-sidebar"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
 
             <div className="relative w-full max-w-sm">
-              <Search className="w-4 h-4 text-outline absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search
+                className="w-4 h-4 text-outline absolute left-3 top-1/2 -translate-y-1/2"
+                aria-hidden="true"
+              />
               <input
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search incidents, coordinates, or areas of interest"
                 placeholder="Search incidents, coordinates, or AOI..."
-                className="w-full bg-surface-container-lowest/80 border border-outline-variant/40 rounded pl-9 pr-3 py-1.5 text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container"
+                className="w-full bg-surface-container-lowest/80 border border-outline-variant/40 rounded pl-9 pr-3 py-1.5 text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus-visible:ring-2 focus-visible:ring-primary-container"
               />
             </div>
 
@@ -803,16 +941,23 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                 type="button"
                 onClick={() => setNotificationsOpen((o) => !o)}
                 className="relative p-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
-                aria-label="Toggle critical notifications"
+                aria-expanded={notificationsOpen}
+                aria-haspopup="true"
               >
-                <Bell className="w-5 h-5" />
+                <span className="sr-only">Toggle critical notifications: </span>
+                <Bell className="w-5 h-5" aria-hidden="true" />
                 <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-error text-on-error font-mono text-[10px] font-bold flex items-center justify-center tabular-nums">
                   {pendingCount}
                 </span>
+                <span className="sr-only"> pending alerts</span>
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-lg bg-surface-container-lowest border border-outline-variant/50 shadow-2xl p-3 space-y-2 z-50">
+                <div
+                  role="region"
+                  aria-label="Active Priority Alerts"
+                  className="absolute right-0 mt-2 w-80 rounded-lg bg-surface-container-lowest border border-outline-variant/50 shadow-2xl p-3 space-y-2 z-50"
+                >
                   <div className="flex items-center justify-between pb-1.5 border-b border-outline-variant/20">
                     <span className="font-display text-xs font-semibold text-on-surface">
                       Active Priority Alerts
@@ -847,11 +992,11 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
               )}
             </div>
 
-            <div className="h-7 w-px bg-outline-variant/30" />
+            <div className="h-7 w-px bg-outline-variant/30" aria-hidden="true" />
 
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                <User className="w-4 h-4 text-on-primary" />
+                <User className="w-4 h-4 text-on-primary" aria-hidden="true" />
               </div>
               <div className="hidden sm:flex flex-col text-left">
                 <span className="font-display text-xs font-semibold text-on-surface leading-tight">
@@ -865,38 +1010,46 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
           </div>
         </header>
 
-        {/* OPERATIONAL SUB-HEADER BANNER */}
-        <div className="w-full bg-surface-container-lowest px-4 lg:px-6 py-2.5 border-b border-outline-variant/30 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs text-primary font-semibold uppercase tracking-wider">
-              Mission HUD: Active AOI
-            </span>
-            <span className="font-display text-sm font-semibold text-on-surface">
-              RESQ AI Master Orchestrator
-            </span>
-            <span className="hidden sm:inline text-outline">|</span>
-            <span className="font-mono text-xs text-on-surface-variant flex items-center gap-1 tabular-nums">
-              <MapPin className="w-3.5 h-3.5 text-primary" />
-              <span>GRID: 26.5780° N, 92.8777° E · Sector Brahmaputra Delta</span>
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
-            <span className="text-tertiary-container">
-              Simulated Telemetry + Live Multimodal AI
-            </span>
-            <div className="bg-surface-container-high px-2.5 py-1 rounded text-on-surface font-semibold">
-              UTC {utcTime}
-            </div>
-          </div>
-        </div>
-
         {/* MAIN UNIT VIEWPORT */}
-        <main className="p-4 lg:p-6 flex-1 space-y-6">
+        <main id="command-main-content" tabIndex={-1} className="flex-1 flex flex-col focus:outline-none">
+          {/* OPERATIONAL SUB-HEADER BANNER */}
+          <section
+            aria-label="Mission Status Banner"
+            className="w-full bg-surface-container-lowest px-4 lg:px-6 py-2.5 border-b border-outline-variant/30 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2"
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-xs text-primary font-semibold uppercase tracking-wider">
+                Mission HUD: Active AOI
+              </span>
+              <h1 className="font-display text-sm font-semibold text-on-surface">
+                RESQ AI Master Orchestrator
+              </h1>
+              <span className="hidden sm:inline text-outline" aria-hidden="true">|</span>
+              <span className="font-mono text-xs text-on-surface-variant flex items-center gap-1 tabular-nums">
+                <MapPin className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                <span>GRID: 26.5780° N, 92.8777° E · Sector Brahmaputra Delta</span>
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
+              <span className="text-tertiary-container">
+                Simulated Telemetry + Live Multimodal AI
+              </span>
+              <div className="bg-surface-container-high px-2.5 py-1 rounded text-on-surface font-semibold">
+                UTC {utcTime}
+              </div>
+            </div>
+          </section>
+
+          <div className="p-4 lg:p-6 flex-1 space-y-6">
           {activeUnit === "overview" && (
             <>
               {/* 1. TOP 5 OPERATIONAL METRICS */}
-              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
+              <section
+                aria-label="Operational Telemetry Summary"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums"
+              >
+                <h2 className="sr-only">Operational Telemetry Summary</h2>
                 <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant/30 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] text-outline uppercase">
@@ -1046,7 +1199,11 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
               {/* 3. VISION & UAV */}
               <VisionAndUavSection
                 detections={detections}
-                onDetectionsUpdated={(newDet) => setDetections(newDet)}
+                latestAssessment={latestVisionAssessment}
+                onDetectionsUpdated={(newDet, _summary, _action, full) => {
+                  setDetections(newDet);
+                  if (full) setLatestVisionAssessment(full);
+                }}
                 onLogEvent={appendAuditEvent}
               />
 
@@ -1078,7 +1235,11 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
           {(activeUnit === "image-analysis" || activeUnit === "video-analysis") && (
             <VisionAndUavSection
               detections={detections}
-              onDetectionsUpdated={(newDet) => setDetections(newDet)}
+              latestAssessment={latestVisionAssessment}
+              onDetectionsUpdated={(newDet, _summary, _action, full) => {
+                setDetections(newDet);
+                if (full) setLatestVisionAssessment(full);
+              }}
               onLogEvent={appendAuditEvent}
             />
           )}
@@ -1087,19 +1248,29 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
             <section className="rounded-lg bg-surface-container-low border border-outline-variant/30 p-5 space-y-4 shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant/20">
                 <div>
-                  <h2 className="font-display text-lg font-semibold text-on-surface">
-                    EMS-98 Structural Damage Assessment Matrix
-                  </h2>
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-lg font-semibold text-on-surface">
+                      EMS-98 Structural Damage Assessment Matrix
+                    </h2>
+                    <span className="px-1.5 py-0.5 rounded bg-tertiary-container/15 border border-tertiary-container/40 font-mono text-[9px] font-bold text-tertiary-container">
+                      DEMO DATA
+                    </span>
+                  </div>
                   <p className="text-xs text-on-surface-variant">
-                    Sub-parcel damage classification synchronized across optical
-                    and SAR passes
+                    Sub-parcel damage classification synchronized across sample
+                    optical and SAR passes
                   </p>
                 </div>
-                <div className="flex items-center gap-1 p-1 rounded bg-surface-container-lowest border border-outline-variant/30">
+                <div
+                  role="group"
+                  aria-label="Filter parcels by EMS-98 damage grade"
+                  className="flex items-center gap-1 p-1 rounded bg-surface-container-lowest border border-outline-variant/30"
+                >
                   {["ALL", "D5", "D4", "D3", "D2"].map((grade) => (
                     <button
                       key={grade}
                       type="button"
+                      aria-pressed={damageFilter === grade}
                       onClick={() => setDamageFilter(grade)}
                       className={`px-3 py-1 rounded font-mono text-xs transition-colors ${
                         damageFilter === grade
@@ -1113,17 +1284,22 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="EMS-98 Structural Damage Assessment Matrix"
+                className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded"
+              >
                 <table className="w-full text-left font-mono text-xs tabular-nums">
                   <thead>
                     <tr className="text-outline border-b border-outline-variant/30 text-[11px]">
-                      <th className="py-2 pr-3">PARCEL ID</th>
-                      <th className="py-2 pr-3">SECTOR / LOCATION</th>
-                      <th className="py-2 pr-3">STRUCTURE</th>
-                      <th className="py-2 pr-3">EMS-98 GRADE</th>
-                      <th className="py-2 pr-3">WATER DEPTH</th>
-                      <th className="py-2 pr-3">EST. OCCUPANTS</th>
-                      <th className="py-2 text-right">CONFIDENCE</th>
+                      <th scope="col" className="py-2 pr-3">PARCEL ID</th>
+                      <th scope="col" className="py-2 pr-3">SECTOR / LOCATION</th>
+                      <th scope="col" className="py-2 pr-3">STRUCTURE</th>
+                      <th scope="col" className="py-2 pr-3">EMS-98 GRADE</th>
+                      <th scope="col" className="py-2 pr-3">WATER DEPTH</th>
+                      <th scope="col" className="py-2 pr-3">EST. OCCUPANTS</th>
+                      <th scope="col" className="py-2 text-right">CONFIDENCE</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant/15">
@@ -1177,23 +1353,48 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
             <section className="rounded-lg bg-surface-container-low border border-outline-variant/30 p-6 space-y-5 shadow-xl max-w-4xl">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant/20">
                 <div>
-                  <h2 className="font-display text-lg font-semibold text-on-surface">
-                    OASIS CAP v1.2 Situation Report (SITREP) Generator
-                  </h2>
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-lg font-semibold text-on-surface">
+                      OASIS CAP v1.2 Situation Report (SITREP) Generator
+                    </h2>
+                    <span className="px-1.5 py-0.5 rounded bg-tertiary-container/15 border border-tertiary-container/40 font-mono text-[9px] font-bold text-tertiary-container">
+                      DEMO DATA
+                    </span>
+                  </div>
                   <p className="text-xs text-on-surface-variant">
-                    Synthesize an agency-ready situation briefing using live
-                    command state and Gemini reasoning
+                    Synthesize an agency-ready situation briefing using grounded
+                    demo telemetry, vision findings, and Gemini reasoning
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={exportAuditCsv}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-high text-on-surface font-mono text-xs hover:bg-surface-variant transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Export Audit CSV</span>
+                    <span>Audit CSV</span>
                   </button>
+                  {sitrepData && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={downloadSitrepText}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-secondary/15 border border-secondary/40 text-secondary font-mono text-xs font-semibold hover:bg-secondary/25 transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download SITREP (.txt)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={downloadSitrepJson}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-high border border-outline-variant/40 text-on-surface font-mono text-xs hover:bg-surface-variant transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>JSON</span>
+                      </button>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={generateSitrep}
@@ -1213,30 +1414,126 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
               </div>
 
               {sitrepError && (
-                <div className="flex items-center gap-2 p-3 rounded bg-error-container/30 border border-error/40 text-error text-xs">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 p-3 rounded bg-error-container/30 border border-error/40 text-error text-xs"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{sitrepError}</span>
                 </div>
               )}
 
               {sitrepData ? (
-                <div className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-base font-bold text-primary">
-                      {sitrepData.capHeadline}
-                    </h3>
-                    <span className="font-mono text-xs text-error font-semibold">
-                      {sitrepData.urgency} · {sitrepData.severity}
-                    </span>
+                <div
+                  aria-live="polite"
+                  className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 space-y-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-outline-variant/20">
+                    <div className="space-y-1">
+                      <h3 className="font-display text-base font-bold text-primary">
+                        {sitrepData.capHeadline}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-on-surface-variant">
+                        <span className="inline-flex items-center gap-1 text-on-surface">
+                          <MapPin className="w-3.5 h-3.5 text-primary" />
+                          {sitrepData.incidentLocation}
+                        </span>
+                        {sitrepData.modelUsed && (
+                          <span className="text-outline">
+                            · Gemini: {sitrepData.modelUsed}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+                      <span
+                        className={`px-2 py-0.5 rounded font-bold border ${
+                          sitrepData.severity === "CRITICAL"
+                            ? "bg-error-container/60 text-error border-error/50"
+                            : sitrepData.severity === "HIGH"
+                            ? "bg-tertiary-container/20 text-tertiary-container border-tertiary-container/50"
+                            : "bg-primary-container/20 text-primary border-primary-container/50"
+                        }`}
+                      >
+                        SEVERITY: {sitrepData.severity}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-surface-container border border-outline-variant/40 text-on-surface">
+                        {sitrepData.urgency}
+                      </span>
+                    </div>
                   </div>
-                  <div className="space-y-2 text-sm text-on-surface">
-                    <p>{sitrepData.executiveSummary}</p>
-                    <div className="pt-2 border-t border-outline-variant/20 text-xs text-on-surface-variant">
-                      <strong className="text-on-surface">Infrastructure:</strong>{" "}
+
+                  <div className="space-y-4 text-sm text-on-surface">
+                    <div>
+                      <div className="font-mono text-[10px] text-outline uppercase mb-1">
+                        Incident Summary
+                      </div>
+                      <p className="leading-relaxed">{sitrepData.executiveSummary}</p>
+                    </div>
+
+                    {sitrepData.keyObservations &&
+                      sitrepData.keyObservations.length > 0 && (
+                        <div>
+                          <div className="font-mono text-[10px] text-outline uppercase mb-1.5">
+                            Structured Damage &amp; Hazard Observations
+                          </div>
+                          <ul className="space-y-1.5 text-xs text-on-surface-variant">
+                            {sitrepData.keyObservations.map((obs, idx) => (
+                              <li
+                                key={`obs-${idx}`}
+                                className="flex items-start gap-2 p-2 rounded bg-surface-container border border-outline-variant/20"
+                              >
+                                <span className="font-mono text-primary font-bold">
+                                  0{idx + 1}
+                                </span>
+                                <span className="text-on-surface">{obs}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                    <div className="p-3 rounded bg-surface-container border border-outline-variant/25 text-xs text-on-surface-variant">
+                      <strong className="text-on-surface font-mono uppercase text-[10px] block mb-1">
+                        Infrastructure Status
+                      </strong>
                       {sitrepData.infrastructureStatus}
                     </div>
-                    <div className="text-xs text-secondary font-mono">
-                      Next Operational Window: {sitrepData.nextOperationalWindow}
+
+                    {sitrepData.recommendations &&
+                      sitrepData.recommendations.length > 0 && (
+                        <div>
+                          <div className="flex items-center justify-between font-mono text-[10px] mb-1.5">
+                            <span className="text-secondary uppercase font-semibold">
+                              Recommended Emergency Response Actions
+                            </span>
+                            <span className="text-outline">
+                              Advisory Planning Only (Demo Data)
+                            </span>
+                          </div>
+                          <ul className="space-y-1.5 text-xs">
+                            {sitrepData.recommendations.map((rec, idx) => (
+                              <li
+                                key={`rec-${idx}`}
+                                className="flex items-start gap-2 p-2 rounded bg-secondary/10 border border-secondary/25 text-on-surface"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" />
+                                <span>{rec}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                    <div className="pt-2 border-t border-outline-variant/20 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                      <span className="text-secondary">
+                        Next Operational Window: {sitrepData.nextOperationalWindow}
+                      </span>
+                      {sitrepData.generatedAtUtc && (
+                        <span className="text-outline">
+                          UTC {sitrepData.generatedAtUtc.slice(11, 19)}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1245,7 +1542,8 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
                   <p className="text-sm text-on-surface-variant">
                     No SITREP generated for this operational window yet. Click{" "}
                     <strong className="text-primary">Generate CAP SITREP</strong>{" "}
-                    above to synthesize a briefing from live telemetry.
+                    above to synthesize a downloadable briefing from demo
+                    telemetry and Gemini assessments.
                   </p>
                 </div>
               )}
@@ -1267,14 +1565,18 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
               <div className="space-y-4 text-sm">
                 <div className="flex items-center justify-between p-3 rounded bg-surface-container-lowest border border-outline-variant/30">
                   <div>
-                    <div className="font-medium text-on-surface">
+                    <label
+                      htmlFor="telemetry-refresh-select"
+                      className="font-medium text-on-surface block cursor-pointer"
+                    >
                       Telemetry Refresh Cadence
-                    </div>
+                    </label>
                     <div className="text-xs text-on-surface-variant">
                       Interval between orbital packet polling cycles
                     </div>
                   </div>
                   <select
+                    id="telemetry-refresh-select"
                     value={autoRefreshSec}
                     onChange={(e) => setAutoRefreshSec(Number(e.target.value))}
                     className="bg-surface-container border border-outline-variant/50 rounded px-3 py-1.5 font-mono text-xs text-on-surface"
@@ -1324,6 +1626,7 @@ export const CommandCentre: React.FC<CommandCentreProps> = ({
               </div>
             </section>
           )}
+          </div>
         </main>
       </div>
       <VoiceAssistantPanel

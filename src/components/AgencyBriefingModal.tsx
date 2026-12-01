@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { X, CheckCircle2, Send, AlertCircle } from "lucide-react";
 
 interface AgencyBriefingModalProps {
@@ -20,6 +20,27 @@ export const AgencyBriefingModal: React.FC<AgencyBriefingModalProps> = ({
     ticketId: string;
     message: string;
   } | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setConfirmation(null);
+        setError(null);
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -71,27 +92,32 @@ export const AgencyBriefingModal: React.FC<AgencyBriefingModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="briefing-modal-title"
+      aria-describedby="briefing-modal-subtitle"
     >
       <div className="w-full max-w-lg rounded-xl bg-surface-container border border-outline-variant/40 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-outline-variant/30 bg-surface-container-low">
           <div>
-            <h3
+            <h2
               id="briefing-modal-title"
               className="font-display text-lg font-semibold text-on-surface"
             >
               Request Agency Briefing &amp; Tactical Demo
-            </h3>
-            <p className="text-xs text-on-surface-variant mt-0.5">
+            </h2>
+            <p
+              id="briefing-modal-subtitle"
+              className="text-xs text-on-surface-variant mt-0.5"
+            >
               Civil Protection, NDRF, and Emergency Operations Coordination
             </p>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={resetAndClose}
             className="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
-            aria-label="Close modal"
+            aria-label="Close briefing request dialog"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -124,8 +150,11 @@ export const AgencyBriefingModal: React.FC<AgencyBriefingModalProps> = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {error && (
-                <div className="flex items-center gap-2 p-3 rounded bg-error-container/30 border border-error/40 text-error text-xs">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 p-3 rounded bg-error-container/30 border border-error/40 text-error text-xs"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}

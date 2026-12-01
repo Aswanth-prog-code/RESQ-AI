@@ -466,6 +466,20 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
     [measureMode]
   );
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (infoWindowOpen) setInfoWindowOpen(false);
+        if (measureMode) {
+          setMeasureMode(false);
+          setMeasurePoints([]);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [infoWindowOpen, measureMode]);
+
   const handleCameraChanged = useCallback((ev: MapCameraChangedEvent) => {
     setCurrentZoom(Math.round(ev.detail.zoom));
   }, []);
@@ -516,15 +530,18 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
     apiStatus === APILoadingStatus.AUTH_FAILURE;
 
   return (
-    <section className="relative w-full rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden shadow-2xl">
+    <section
+      aria-label="Interactive Google Maps Disaster Situational Map"
+      className="relative w-full rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden shadow-2xl"
+    >
       {/* HUD Top Ribbon */}
       <div className="px-4 py-3 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant/30 flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <Layers className="w-5 h-5 text-primary-container shrink-0" />
-            <span className="font-display text-sm font-semibold text-on-surface">
+            <Layers className="w-5 h-5 text-primary-container shrink-0" aria-hidden="true" />
+            <h2 className="font-display text-sm font-semibold text-on-surface">
               Google Maps Disaster Situational Map
-            </span>
+            </h2>
             <span className="px-2 py-0.5 rounded bg-tertiary-container/15 border border-tertiary-container/40 font-mono text-[10px] font-bold text-tertiary-container tracking-wide">
               DEMO DATA
             </span>
@@ -534,7 +551,11 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
           </div>
 
           {/* Base Map Style Switcher */}
-          <div className="flex items-center gap-1 bg-surface-container-high/80 p-1 rounded border border-outline-variant/30 flex-wrap">
+          <div
+            role="group"
+            aria-label="Map base layer style"
+            className="flex items-center gap-1 bg-surface-container-high/80 p-1 rounded border border-outline-variant/30 flex-wrap"
+          >
             <span className="font-mono text-[10px] text-outline px-1.5 uppercase">
               Base:
             </span>
@@ -549,6 +570,8 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
               <button
                 key={type}
                 type="button"
+                aria-pressed={baseMapType === type}
+                aria-label={`Set base map to ${label}`}
                 onClick={() => setBaseMapType(type)}
                 className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors whitespace-nowrap ${
                   baseMapType === type
@@ -564,7 +587,11 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
 
         {/* Tactical Overlays & Severity Filters */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div
+            role="group"
+            aria-label="Map tactical overlay layers"
+            className="flex items-center gap-1.5 flex-wrap"
+          >
             <span className="font-mono text-[10px] text-outline uppercase mr-1">
               Layers:
             </span>
@@ -581,6 +608,8 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
                 <button
                   key={key}
                   type="button"
+                  aria-pressed={active}
+                  aria-label={`Toggle ${label} layer`}
                   onClick={() => toggleLayer(key)}
                   className={`px-2.5 py-1 rounded font-mono text-[11px] transition-colors whitespace-nowrap shrink-0 border ${
                     active
@@ -596,7 +625,11 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-1 flex-wrap">
+          <div
+            role="group"
+            aria-label="Filter disaster markers by severity"
+            className="flex items-center gap-1 flex-wrap"
+          >
             <span className="font-mono text-[10px] text-outline uppercase mr-1">
               Severity:
             </span>
@@ -609,34 +642,49 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
                 "MODERATE",
                 "LOW",
               ] as const
-            ).map((sev) => (
-              <button
-                key={sev}
-                type="button"
-                onClick={() => setSeverityFilter(sev)}
-                className={`px-2 py-0.5 rounded font-mono text-[10px] transition-colors border whitespace-nowrap ${
-                  severityFilter === sev
-                    ? sev === "CRITICAL"
-                      ? "bg-error/20 text-error border-error/60 font-bold"
-                      : sev === "HIGH" || sev === "HIGH_OR_CRITICAL"
-                      ? "bg-tertiary-container/20 text-tertiary-container border-tertiary-container/60 font-bold"
-                      : sev === "LOW"
-                      ? "bg-secondary/20 text-secondary border-secondary/60 font-bold"
-                      : "bg-primary-container/20 text-primary border-primary-container/60 font-bold"
-                    : "bg-surface-container-high/60 text-on-surface-variant border-outline-variant/25 hover:text-on-surface"
-                }`}
-              >
-                {sev === "LOW"
+            ).map((sev) => {
+              const label =
+                sev === "LOW"
                   ? "STAGING"
                   : sev === "HIGH_OR_CRITICAL"
                   ? "HIGH+"
-                  : sev}
-              </button>
-            ))}
+                  : sev;
+              const accessibleLabel =
+                sev === "ALL"
+                  ? "Show all severity levels"
+                  : sev === "HIGH_OR_CRITICAL"
+                  ? "Filter High and Critical severity"
+                  : sev === "LOW"
+                  ? "Filter Low / Staging severity"
+                  : `Filter ${sev.toLowerCase()} severity`;
+              return (
+                <button
+                  key={sev}
+                  type="button"
+                  aria-pressed={severityFilter === sev}
+                  aria-label={accessibleLabel}
+                  onClick={() => setSeverityFilter(sev)}
+                  className={`px-2 py-0.5 rounded font-mono text-[10px] transition-colors border whitespace-nowrap ${
+                    severityFilter === sev
+                      ? sev === "CRITICAL"
+                        ? "bg-error/20 text-error border-error/60 font-bold"
+                        : sev === "HIGH" || sev === "HIGH_OR_CRITICAL"
+                        ? "bg-tertiary-container/20 text-tertiary-container border-tertiary-container/60 font-bold"
+                        : sev === "LOW"
+                        ? "bg-secondary/20 text-secondary border-secondary/60 font-bold"
+                        : "bg-primary-container/20 text-primary border-primary-container/60 font-bold"
+                      : "bg-surface-container-high/60 text-on-surface-variant border-outline-variant/25 hover:text-on-surface"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
             {highlightedMarkerIds.length > 0 && onClearHighlights && (
               <button
                 type="button"
                 onClick={onClearHighlights}
+                aria-label={`Clear ${highlightedMarkerIds.length} voice-highlighted markers`}
                 className="ml-1 px-2 py-0.5 rounded bg-primary-container/15 border border-primary-container/50 font-mono text-[10px] text-primary hover:bg-primary-container/25 transition-colors whitespace-nowrap"
               >
                 Clear Voice Highlight ({highlightedMarkerIds.length})
@@ -893,6 +941,7 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
               <div className="h-4 w-px bg-outline-variant/40 mx-0.5" />
               <button
                 type="button"
+                aria-pressed={pitch3d}
                 onClick={() => setPitch3d((p) => !p)}
                 className={`p-1.5 rounded transition-colors ${
                   pitch3d
@@ -900,12 +949,13 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
                     : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
                 }`}
                 title="Toggle 45° Tilt"
-                aria-label="Toggle 45 degree tilt"
+                aria-label="Toggle 45 degree 3D tilt"
               >
-                <Box className="w-4 h-4" />
+                <Box className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
+                aria-pressed={measureMode}
                 onClick={() => {
                   setMeasureMode((m) => !m);
                   setMeasurePoints([]);
@@ -916,17 +966,18 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
                     : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
                 }`}
                 title="Measure Geodesic Distance"
-                aria-label="Measure geodesic distance"
+                aria-label="Toggle geodesic distance measurement tool"
               >
-                <Ruler className="w-4 h-4" />
+                <Ruler className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={exportGeoJson}
+                aria-label="Export visible disaster locations as GeoJSON"
                 className="flex items-center gap-1 px-2 py-1 font-mono text-[11px] text-primary hover:bg-primary-container/10 rounded transition-colors whitespace-nowrap"
                 title="Export GeoJSON"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">GEOJSON</span>
               </button>
             </div>
@@ -935,12 +986,16 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
 
         {/* Responsive Disaster Marker Inspector & Demo Locations Roster */}
         <aside
+          aria-label="Incident Details and Sample Locations Inspector"
           className={`lg:col-span-4 xl:col-span-3 bg-surface-container-lowest border-t lg:border-t-0 lg:border-l border-outline-variant/30 flex flex-col justify-between ${
             expanded ? "lg:h-[640px]" : "lg:h-[520px]"
           }`}
         >
           {/* Selected Marker Detailed Damage Readout */}
-          <div className="p-3.5 border-b border-outline-variant/30 bg-surface-container-low/60 space-y-2.5 shrink-0">
+          <div
+            aria-live="polite"
+            className="p-3.5 border-b border-outline-variant/30 bg-surface-container-low/60 space-y-2.5 shrink-0"
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[10px] text-outline uppercase tracking-wider">
                 Selected Incident Telemetry
@@ -954,11 +1009,11 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h4 className="font-display text-sm font-semibold text-on-surface leading-snug">
+                    <h3 className="font-display text-sm font-semibold text-on-surface leading-snug">
                       {selectedMarker.title}
-                    </h4>
+                    </h3>
                     <div className="flex items-center gap-1 font-mono text-[11px] text-primary mt-0.5 tabular-nums">
-                      <MapPin className="w-3 h-3 shrink-0" />
+                      <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
                       <span>{selectedMarker.coordinates}</span>
                     </div>
                   </div>
@@ -1003,7 +1058,12 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
           </div>
 
           {/* Clickable Severity-Sorted Disaster Locations List */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Sample Disaster Locations List"
+            className="flex-1 overflow-y-auto p-3 space-y-2"
+          >
             <div className="flex items-center justify-between font-mono text-[10px] text-outline uppercase tracking-wider">
               <span>Sample Locations ({filteredMarkers.length})</span>
               <span>Click to Focus</span>
@@ -1017,6 +1077,7 @@ export const CartographicMapSection: React.FC<CartographicMapSectionProps> = ({
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => handleRosterSelect(m)}
                   className={`w-full text-left p-2.5 rounded border transition-colors ${
                     highlighted

@@ -76,6 +76,48 @@ export interface VisionDetection {
   boxHeightPct: number;
 }
 
+export interface VisionObservation {
+  aspect: string;
+  observation: string;
+  severityImpact: string;
+}
+
+export interface VisionRecommendation {
+  priority: "IMMEDIATE" | "URGENT" | "MONITOR" | string;
+  action: string;
+  rationale: string;
+}
+
+export interface VisionAnalysisResult {
+  summary: string;
+  overallSeverity: DisasterSeverity | string;
+  ems98Grade?: string;
+  waterDepthEstimateMeters: number;
+  confidenceScore: number;
+  observations?: VisionObservation[];
+  detections: VisionDetection[];
+  recommendedAction: string;
+  responseRecommendations?: VisionRecommendation[];
+  isSampleDemoData?: boolean;
+  modelUsed?: string;
+  sectorName?: string;
+}
+
+export interface SitrepReport {
+  capHeadline: string;
+  incidentLocation: string;
+  urgency: string;
+  severity: string;
+  executiveSummary: string;
+  keyObservations: string[];
+  infrastructureStatus: string;
+  recommendations: string[];
+  nextOperationalWindow: string;
+  generatedAtUtc?: string;
+  modelUsed?: string;
+  isDemoData?: boolean;
+}
+
 export interface AgentUnit {
   id: string;
   code: string;

@@ -39,11 +39,11 @@
   --color-on-error-container: #ffdad6;
   --color-alert-red: #ff4d4d;
 
-  --color-on-surface: #d9e3f7;
-  --color-on-surface-variant: #bbc9ce;
-  --color-on-background: #d9e3f7;
-  --color-outline: #859398;
-  --color-outline-variant: #3c494d;
+  --color-on-surface: #e2eaf8;
+  --color-on-surface-variant: #c7d5dc;
+  --color-on-background: #e2eaf8;
+  --color-outline: #9fb0b6;
+  --color-outline-variant: #46555a;
 
   --font-display: 'Outfit', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -54,13 +54,18 @@
   html {
     scroll-behavior: smooth;
     background-color: #0a1422;
-    color: #d9e3f7;
+    color: #e2eaf8;
   }
 
   body {
     margin: 0;
     padding: 0;
     overscroll-behavior: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid #00d9ff;
+    outline-offset: 2px;
   }
 
   .tabular-nums {

@@ -449,17 +449,18 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
       <div className="fixed bottom-4 right-4 z-40">
         <button
           type="button"
+          aria-expanded="false"
           onClick={() => setIsOpen(true)}
           className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-surface-container-lowest/95 border border-primary-container/60 text-on-surface shadow-[0_8px_30px_rgba(0,217,255,0.25)] backdrop-blur-xl hover:border-primary-container transition-all cursor-pointer"
           aria-label="Open RESQ AI Voice Assistant"
         >
-          <span className="relative flex h-3 w-3">
+          <span className="relative flex h-3 w-3" aria-hidden="true">
             {(isListening || isSpeaking) && (
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75" />
             )}
             <span className="relative inline-flex rounded-full h-3 w-3 bg-primary-container" />
           </span>
-          <Mic className="w-4 h-4 text-primary-container" />
+          <Mic className="w-4 h-4 text-primary-container" aria-hidden="true" />
           <span className="font-display text-xs font-semibold tracking-wide">
             RESQ Voice Ops
           </span>
@@ -477,13 +478,13 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
       <div className="px-4 py-3 bg-surface-container-low/90 border-b border-outline-variant/30 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-7 h-7 rounded-lg bg-primary-container/15 border border-primary-container/40 flex items-center justify-center shrink-0">
-            <Sparkles className="w-3.5 h-3.5 text-primary-container" />
+            <Sparkles className="w-3.5 h-3.5 text-primary-container" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h3 className="font-display text-sm font-semibold text-on-surface truncate">
+              <h2 className="font-display text-sm font-semibold text-on-surface truncate">
                 AI Voice Assistant
-              </h3>
+              </h2>
               <span className="px-1.5 py-0.5 rounded bg-tertiary-container/15 border border-tertiary-container/40 font-mono text-[9px] font-bold text-tertiary-container">
                 DEMO DATA
               </span>
@@ -518,6 +519,7 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
+            aria-pressed={autoSpeak}
             onClick={() => {
               if (autoSpeak && isSpeaking) stopSpeaking();
               setAutoSpeak((v) => !v);
@@ -535,26 +537,32 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
             aria-label={autoSpeak ? "Mute voice output" : "Enable voice output"}
           >
             {autoSpeak ? (
-              <Volume2 className="w-4 h-4" />
+              <Volume2 className="w-4 h-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="w-4 h-4" />
+              <VolumeX className="w-4 h-4" aria-hidden="true" />
             )}
           </button>
 
           <button
             type="button"
+            aria-expanded="true"
             onClick={() => setIsOpen(false)}
             className="p-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
             title="Minimize Voice Assistant"
             aria-label="Minimize Voice Assistant"
           >
-            <Minimize2 className="w-4 h-4" />
+            <Minimize2 className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Scrollable Body */}
-      <div className="p-4 space-y-3.5 overflow-y-auto">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Voice Assistant Controls and Transcript"
+        className="p-4 space-y-3.5 overflow-y-auto"
+      >
         {/* Mic Controls + Listening Animation */}
         <div className="p-3 rounded-lg bg-surface-container-low/80 border border-outline-variant/30 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -668,8 +676,11 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
 
         {/* Browser Capability / Error Banner */}
         {errorMessage && (
-          <div className="p-2.5 rounded bg-error-container/30 border border-error/40 text-error text-xs flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <div
+            role="alert"
+            className="p-2.5 rounded bg-error-container/30 border border-error/40 text-error text-xs flex items-start gap-2"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -677,7 +688,7 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
         {/* Recognized Transcript Area */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between font-mono text-[10px] text-outline uppercase">
-            <span>Recognised Speech / Command</span>
+            <label htmlFor="voice-command-input">Recognised Speech / Command</label>
             {interimTranscript && (
               <span className="text-primary animate-pulse">LIVE STREAM</span>
             )}
@@ -690,6 +701,7 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
             className="flex gap-1.5"
           >
             <input
+              id="voice-command-input"
               type="text"
               value={
                 interimTranscript
@@ -699,7 +711,7 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
               onChange={(e) => setTranscript(e.target.value)}
               placeholder='Try: "Show high severity disaster locations"'
               aria-label="Recognized voice transcript or typed command"
-              className="flex-1 min-w-0 rounded bg-surface-container-low border border-outline-variant/40 px-2.5 py-1.5 text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container"
+              className="flex-1 min-w-0 rounded bg-surface-container-low border border-outline-variant/40 px-2.5 py-1.5 text-xs text-on-surface placeholder:text-outline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus:border-primary-container"
             />
             <button
               type="submit"
@@ -707,13 +719,16 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
               aria-label="Send command to Gemini AI"
               className="px-2.5 py-1.5 rounded bg-primary-container text-on-primary hover:bg-primary disabled:opacity-40 transition-colors shrink-0"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </form>
         </div>
 
         {/* AI Spoken Response Area */}
-        <div className="p-3 rounded-lg bg-surface-container-low/90 border border-outline-variant/30 space-y-2">
+        <div
+          aria-live="polite"
+          className="p-3 rounded-lg bg-surface-container-low/90 border border-outline-variant/30 space-y-2"
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[10px] text-secondary uppercase font-semibold">
               Gemini Tactical Response
@@ -725,7 +740,7 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
                   onClick={stopSpeaking}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error/20 border border-error/50 text-error font-mono text-[10px] font-semibold hover:bg-error/30"
                 >
-                  <VolumeX className="w-3 h-3" />
+                  <VolumeX className="w-3 h-3" aria-hidden="true" />
                   <span>Stop Speaking</span>
                 </button>
               ) : (
@@ -736,7 +751,7 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
                     onClick={() => speakResponse(responseText)}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary/15 border border-secondary/40 text-secondary font-mono text-[10px] font-semibold hover:bg-secondary/25"
                   >
-                    <Volume2 className="w-3 h-3" />
+                    <Volume2 className="w-3 h-3" aria-hidden="true" />
                     <span>Speak</span>
                   </button>
                 )
@@ -746,7 +761,7 @@ export const VoiceAssistantPanel: React.FC<VoiceAssistantPanelProps> = ({
 
           {isProcessing ? (
             <div className="flex items-center gap-2 text-xs text-primary font-mono py-2">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
               <span>Synthesizing live response from RESQ DEMO DATA...</span>
             </div>
           ) : responseText ? (

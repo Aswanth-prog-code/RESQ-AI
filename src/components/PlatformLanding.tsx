@@ -306,7 +306,13 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-surface text-on-surface tactical-dot-bg flex flex-col">
+    <div id="top" className="min-h-screen bg-surface text-on-surface tactical-dot-bg flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded focus:bg-primary-container focus:text-on-primary focus:font-display focus:text-xs focus:font-bold"
+      >
+        Skip to main content
+      </a>
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 h-20 bg-surface/90 backdrop-blur-md border-b border-outline-variant/40">
         <div className="max-w-7xl mx-auto h-full px-6 flex items-center justify-between gap-8">
@@ -372,7 +378,7 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
         </div>
       </header>
 
-      <main id="top" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* 1. HERO SECTION */}
         <section className="relative w-full px-6 py-12 lg:py-16 overflow-hidden bg-surface-container-lowest">
           <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-primary/10 blur-[120px] pointer-events-none" />
@@ -473,12 +479,14 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedTarget("zone")}
+                  aria-pressed={selectedTarget === "zone"}
                   className={`absolute top-[24%] left-[18%] w-[26%] h-[34%] rounded p-2 flex flex-col justify-between text-left transition-all cursor-pointer border ${
                     selectedTarget === "zone"
                       ? "bg-primary-container/20 border-primary-container shadow-[0_0_20px_rgba(0,217,255,0.4)]"
                       : "bg-primary-container/10 border-primary-container/50 hover:bg-primary-container/15"
                   }`}
                 >
+                  <span className="sr-only">Inspect critical inundation target: </span>
                   <div className="flex flex-wrap items-center justify-between gap-1 text-primary font-mono text-[11px] bg-surface-container-lowest/90 px-2 py-0.5 rounded">
                     <span>Zone A-4</span>
                     <span className="text-tertiary-container font-bold tabular-nums">
@@ -494,12 +502,14 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedTarget("bridge")}
+                  aria-pressed={selectedTarget === "bridge"}
                   className={`absolute bottom-[24%] right-[20%] w-[28%] h-[30%] rounded p-2 flex flex-col justify-between text-left transition-all cursor-pointer border ${
                     selectedTarget === "bridge"
                       ? "bg-tertiary-container/20 border-tertiary-container shadow-[0_0_20px_rgba(255,184,123,0.4)]"
                       : "bg-tertiary-container/10 border-tertiary-container/50 hover:bg-tertiary-container/15"
                   }`}
                 >
+                  <span className="sr-only">Inspect damaged infrastructure target: </span>
                   <div className="flex flex-wrap items-center justify-between gap-1 text-tertiary-container font-mono text-[11px] bg-surface-container-lowest/90 px-2 py-0.5 rounded">
                     <span>Bridge 02</span>
                     <span className="text-error font-bold">Structural Sever</span>
@@ -513,13 +523,15 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedTarget("craft")}
+                  aria-pressed={selectedTarget === "craft"}
                   className={`hidden sm:flex absolute bottom-[14%] left-[44%] items-center gap-2 px-3 py-1.5 rounded backdrop-blur font-mono text-xs transition-all cursor-pointer border ${
                     selectedTarget === "craft"
                       ? "bg-surface-container-lowest border-secondary text-secondary shadow-[0_0_16px_rgba(68,221,194,0.4)]"
                       : "bg-surface-container-lowest/90 border-outline-variant/50 text-secondary hover:border-secondary"
                   }`}
                 >
-                  <Anchor className="w-3.5 h-3.5" />
+                  <span className="sr-only">Inspect fleet target: </span>
+                  <Anchor className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Evacuation Craft: 04 Units Active</span>
                 </button>
               </div>
@@ -953,6 +965,7 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
                   <button
                     key={key}
                     type="button"
+                    aria-pressed={geoFilter === key}
                     onClick={() => setGeoFilter(key)}
                     className={`px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       geoFilter === key
@@ -1069,9 +1082,14 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-container-low border border-outline-variant/30 self-start">
+              <div
+                role="group"
+                aria-label="Comparison view mode"
+                className="flex items-center gap-1 p-1 rounded-lg bg-surface-container-low border border-outline-variant/30 self-start"
+              >
                 <button
                   type="button"
+                  aria-pressed={compareMode === "side-by-side"}
                   onClick={() => setCompareMode("side-by-side")}
                   className={`px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                     compareMode === "side-by-side"
@@ -1083,6 +1101,7 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={compareMode === "slider"}
                   onClick={() => setCompareMode("slider")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                     compareMode === "slider"
@@ -1090,7 +1109,7 @@ export const PlatformLanding: React.FC<PlatformLandingProps> = ({
                       : "text-on-surface-variant hover:text-on-surface"
                   }`}
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Swipe Comparison</span>
                 </button>
               </div>

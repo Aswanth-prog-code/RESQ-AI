@@ -12,22 +12,30 @@ import {
   Loader2,
   CheckCircle2,
 } from "lucide-react";
-import type { VisionDetection } from "../../types/resq";
+import type { VisionAnalysisResult, VisionDetection } from "../../types/resq";
 import { RESQ_IMAGES, UAV_FEEDS } from "../../data/resqData";
 import { ResilientImage } from "../ResilientImage";
 
 interface VisionAndUavSectionProps {
   detections: VisionDetection[];
+  latestAssessment?: VisionAnalysisResult | null;
   onDetectionsUpdated: (
     newDetections: VisionDetection[],
     summary: string,
-    recommendedAction: string
+    recommendedAction: string,
+    fullAssessment?: VisionAnalysisResult
   ) => void;
-  onLogEvent: (source: string, badge: string, message: string, tone?: "primary" | "secondary" | "tertiary" | "error") => void;
+  onLogEvent: (
+    source: string,
+    badge: string,
+    message: string,
+    tone?: "primary" | "secondary" | "tertiary" | "error"
+  ) => void;
 }
 
 export const VisionAndUavSection: React.FC<VisionAndUavSectionProps> = ({
   detections,
+  latestAssessment = null,
   onDetectionsUpdated,
   onLogEvent,
 }) => {
@@ -41,7 +49,11 @@ export const VisionAndUavSection: React.FC<VisionAndUavSectionProps> = ({
   );
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisSummary, setAnalysisSummary] = useState<string | null>(null);
+  const [assessmentState, setAssessmentState] =
+    useState<VisionAnalysisResult | null>(latestAssessment);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
+
+  const activeAssessment = assessmentState ?? latestAssessment;
 
   const [activeFeedIdx, setActiveFeedIdx] = useState(0);
   const [irFlirMode, setIrFlirMode] = useState(false);
@@ -108,27 +120,45 @@ export const VisionAndUavSection: React.FC<VisionAndUavSectionProps> = ({
         return;
       }
 
-      const result = data.result as {
-        summary: string;
-        overallSeverity: string;
-        confidenceScore: number;
-        detections: VisionDetection[];
-        recommendedAction: string;
+      const rawResult = data.result as VisionAnalysisResult;
+      const normalizedConf =
+        rawResult.confidenceScore <= 1
+          ? Math.round(rawResult.confidenceScore * 1000) / 10
+          : Math.round(rawResult.confidenceScore * 10) / 10;
+
+      const normalizedDetections: VisionDetection[] = (
+        rawResult.detections ?? []
+      ).map((det) => ({
+        ...det,
+        confidence:
+          det.confidence <= 1
+            ? Math.round(det.confidence * 1000) / 10
+            : Math.round(det.confidence * 10) / 10,
+      }));
+
+      const normalizedAssessment: VisionAnalysisResult = {
+        ...rawResult,
+        confidenceScore: normalizedConf,
+        detections: normalizedDetections,
+        isSampleDemoData: !uploadedPreview,
+        modelUsed: data.modelUsed || rawResult.modelUsed,
       };
 
+      setAssessmentState(normalizedAssessment);
       onDetectionsUpdated(
-        result.detections,
-        result.summary,
-        result.recommendedAction
+        normalizedDetections,
+        normalizedAssessment.summary,
+        normalizedAssessment.recommendedAction,
+        normalizedAssessment
       );
       setAnalysisSummary(
-        `${result.overallSeverity} · ${result.summary} Recommended: ${result.recommendedAction}`
+        `${normalizedAssessment.overallSeverity} · ${normalizedAssessment.summary}`
       );
       onLogEvent(
         "VISION AGENT",
-        `${Math.round(result.confidenceScore * 10) / 10}% CONF`,
-        `Multimodal CV scan completed on ${uploadedName}: ${result.detections.length} hazard classes mapped. ${result.recommendedAction}`,
-        "primary"
+        `${normalizedConf.toFixed(1)}% CONF`,
+        `Gemini CV scan (${normalizedAssessment.overallSeverity}) completed on ${uploadedName}: ${normalizedDetections.length} hazard classes mapped. ${normalizedAssessment.recommendedAction}`,
+        normalizedAssessment.overallSeverity === "CRITICAL" ? "error" : "primary"
       );
     } catch {
       setAnalysisError("Network error contacting /api/analyze-imagery.");
@@ -156,15 +186,18 @@ export const VisionAndUavSection: React.FC<VisionAndUavSectionProps> = ({
       <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant/30 flex flex-col gap-3 shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
           <div className="flex items-center gap-2">
-            <ImageIcon className="w-5 h-5 text-primary-container" />
-            <h3 className="font-display text-base font-semibold text-on-surface">
+            <ImageIcon className="w-5 h-5 text-primary-container" aria-hidden="true" />
+            <h2 className="font-display text-base font-semibold text-on-surface">
               Satellite &amp; Drone Image Inference
-            </h3>
+            </h2>
+            <span className="px-1.5 py-0.5 rounded bg-tertiary-container/15 border border-tertiary-container/40 font-mono text-[9px] font-bold text-tertiary-container">
+              {uploadedPreview ? "USER UPLOAD" : "SAMPLE / DEMO DATA"}
+            </span>
           </div>
           <div className="flex items-center gap-2 font-mono text-[11px]">
-            <span className="text-primary">YOLOv11-ResQ</span>
-            <span className="text-outline">·</span>
-            <span className="text-secondary">Gemini Vision</span>
+            <span className="text-primary">Multimodal CV</span>
+            <span aria-hidden="true" className="text-outline">·</span>
+            <span className="text-secondary">Live Gemini Vision</span>
           </div>
         </div>
 
@@ -175,6 +208,7 @@ export const VisionAndUavSection: React.FC<VisionAndUavSectionProps> = ({
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              aria-label="Upload aerial or satellite image for Gemini Vision analysis"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -302,23 +336,142 @@ export const VisionAndUavSection: React.FC<VisionAndUavSectionProps> = ({
           </div>
         )}
 
-        {analysisSummary && !analysisError && (
-          <div className="flex items-start gap-2 p-2.5 rounded bg-secondary/10 border border-secondary/30 text-secondary text-xs">
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-            <span className="text-on-surface">{analysisSummary}</span>
+        {(activeAssessment || (analysisSummary && !analysisError)) && (
+          <div className="p-3 rounded-lg bg-surface-container-lowest border border-secondary/35 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-secondary shrink-0" />
+                <span className="font-display text-xs font-semibold text-on-surface">
+                  Structured Damage &amp; Severity Assessment
+                </span>
+              </div>
+              {activeAssessment && (
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                  <span
+                    className={`px-2 py-0.5 rounded font-bold border ${
+                      activeAssessment.overallSeverity === "CRITICAL"
+                        ? "bg-error-container/60 text-error border-error/50"
+                        : activeAssessment.overallSeverity === "HIGH"
+                        ? "bg-tertiary-container/20 text-tertiary-container border-tertiary-container/50"
+                        : activeAssessment.overallSeverity === "MODERATE"
+                        ? "bg-primary-container/20 text-primary border-primary-container/50"
+                        : "bg-secondary/20 text-secondary border-secondary/50"
+                    }`}
+                  >
+                    SEVERITY: {activeAssessment.overallSeverity}
+                  </span>
+                  {activeAssessment.ems98Grade && (
+                    <span className="px-2 py-0.5 rounded bg-surface-container border border-outline-variant/40 text-on-surface">
+                      {activeAssessment.ems98Grade}
+                    </span>
+                  )}
+                  <span className="px-2 py-0.5 rounded bg-surface-container border border-outline-variant/40 text-primary tabular-nums">
+                    Water: ~{activeAssessment.waterDepthEstimateMeters.toFixed(1)}m
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-surface-container border border-outline-variant/40 text-secondary tabular-nums">
+                    Conf: {activeAssessment.confidenceScore.toFixed(1)}%
+                  </span>
+                  {activeAssessment.modelUsed && (
+                    <span className="text-outline">
+                      ({activeAssessment.modelUsed})
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs text-on-surface leading-relaxed">
+              {activeAssessment ? activeAssessment.summary : analysisSummary}
+            </p>
+
+            {activeAssessment?.observations &&
+              activeAssessment.observations.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="font-mono text-[10px] text-outline uppercase">
+                    Structured Damage Observations
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {activeAssessment.observations.map((obs, idx) => (
+                      <div
+                        key={`${obs.aspect}-${idx}`}
+                        className="p-2 rounded bg-surface-container border border-outline-variant/25 space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-1 font-mono text-[10px]">
+                          <span className="text-primary font-semibold truncate">
+                            {obs.aspect}
+                          </span>
+                          <span className="text-tertiary-container font-bold">
+                            {obs.severityImpact}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant leading-snug">
+                          {obs.observation}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            {activeAssessment?.responseRecommendations &&
+              activeAssessment.responseRecommendations.length > 0 && (
+                <div className="space-y-1.5 pt-1 border-t border-outline-variant/20">
+                  <div className="flex items-center justify-between font-mono text-[10px]">
+                    <span className="text-secondary uppercase font-semibold">
+                      Severity-Based Emergency Recommendations
+                    </span>
+                    <span className="text-outline">
+                      Decision Support Only · Not Live Dispatch
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {activeAssessment.responseRecommendations.map((rec, idx) => (
+                      <div
+                        key={`${rec.priority}-${idx}`}
+                        className="p-2 rounded bg-surface-container-low border border-outline-variant/25 text-xs flex items-start gap-2"
+                      >
+                        <span
+                          className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-bold shrink-0 mt-0.5 ${
+                            rec.priority === "IMMEDIATE"
+                              ? "bg-error/20 text-error border border-error/40"
+                              : rec.priority === "URGENT"
+                              ? "bg-tertiary-container/20 text-tertiary-container border border-tertiary-container/40"
+                              : "bg-primary/20 text-primary border border-primary/40"
+                          }`}
+                        >
+                          {rec.priority}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-on-surface font-medium">
+                            {rec.action}
+                          </div>
+                          <div className="text-[11px] text-on-surface-variant">
+                            {rec.rationale}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
           </div>
         )}
 
         {/* Detection Results Breakdown Table */}
-        <div className="overflow-x-auto border-t border-outline-variant/20 pt-2">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Detected Hazard Classes Table"
+          className="overflow-x-auto border-t border-outline-variant/20 pt-2"
+        >
           <table className="w-full text-left font-mono text-xs tabular-nums">
             <thead>
               <tr className="text-outline border-b border-outline-variant/20 text-[11px]">
-                <th className="py-1.5 pr-2">DETECTED CLASS</th>
-                <th className="py-1.5 pr-2">COUNT</th>
-                <th className="py-1.5 pr-2">PRIMARY GEO-ZONE</th>
-                <th className="py-1.5 pr-2">STATUS / HAZARD</th>
-                <th className="py-1.5 text-right">AVG CONF</th>
+                <th scope="col" className="py-1.5 pr-2">DETECTED CLASS</th>
+                <th scope="col" className="py-1.5 pr-2">COUNT</th>
+                <th scope="col" className="py-1.5 pr-2">PRIMARY GEO-ZONE</th>
+                <th scope="col" className="py-1.5 pr-2">STATUS / HAZARD</th>
+                <th scope="col" className="py-1.5 text-right">AVG CONF</th>
               </tr>
             </thead>
             <tbody className="text-on-surface divide-y divide-outline-variant/10">
@@ -349,16 +502,21 @@ export const VisionAndUavSection: React.FC<VisionAndUavSectionProps> = ({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
             <div className="flex items-center gap-2">
-              <Video className="w-5 h-5 text-secondary" />
-              <h3 className="font-display text-base font-semibold text-on-surface">
+              <Video className="w-5 h-5 text-secondary" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-on-surface">
                 UAV Live Video Stream &amp; Edge Vision
-              </h3>
+              </h2>
+              <span className="px-1.5 py-0.5 rounded bg-tertiary-container/15 border border-tertiary-container/40 font-mono text-[9px] font-bold text-tertiary-container">
+                DEMO FEED
+              </span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div role="group" aria-label="Select demo UAV feed" className="flex items-center gap-1.5">
               {UAV_FEEDS.map((feed, idx) => (
                 <button
                   key={feed.id}
                   type="button"
+                  aria-pressed={activeFeedIdx === idx}
+                  aria-label={`Select ${feed.callsign} over ${feed.sector}`}
                   onClick={() => setActiveFeedIdx(idx)}
                   className={`px-2 py-0.5 rounded font-mono text-[10px] transition-colors ${
                     activeFeedIdx === idx

@@ -283,6 +283,41 @@ async function startServer() {
     });
   });
 
+function normalizeConfidencePct(val: unknown, fallback = 90): number {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return fallback;
+  const pct = num <= 1 ? num * 100 : num;
+  return Math.round(Math.min(100, Math.max(1, pct)) * 10) / 10;
+}
+
+function normalizeBoxPct(
+  val: unknown,
+  fallback: number,
+  min: number,
+  max: number
+): number {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  let pct = num;
+  if (pct > 100) {
+    pct = pct / 10;
+  } else if (pct > 0 && pct <= 1) {
+    pct = pct * 100;
+  }
+  return Math.round(Math.min(max, Math.max(min, pct)) * 10) / 10;
+}
+
+function normalizeSeverityLabel(
+  val: unknown
+): "CRITICAL" | "HIGH" | "MODERATE" | "LOW" {
+  const upper = String(val ?? "").toUpperCase();
+  if (upper.includes("CRIT")) return "CRITICAL";
+  if (upper.includes("HIGH")) return "HIGH";
+  if (upper.includes("MOD") || upper.includes("MED")) return "MODERATE";
+  if (upper.includes("LOW")) return "LOW";
+  return "HIGH";
+}
+
   app.post("/api/analyze-imagery", async (req, res) => {
     try {
       const { imageBase64, mimeType, sampleKey, sectorName, sensorType } = req.body as {
@@ -293,6 +328,7 @@ async function startServer() {
         sensorType?: string;
       };
 
+      const isSampleDemo = Boolean(!imageBase64 && sampleKey);
       let resolvedBase64 = imageBase64;
       let resolvedMime = mimeType || "image/jpeg";
 
@@ -317,8 +353,12 @@ async function startServer() {
       const ai = getGeminiClient();
 
       const prompt = `Analyze this disaster reconnaissance image (${sensorType || "Optical/SAR UAV"}, Sector: ${sectorName || "Brahmaputra Delta"}).
-Provide a structured computer-vision & emergency damage assessment identifying trapped people, submerged/stranded vehicles, structural failures (bridges/roads/buildings), flood severity, EMS-98 damage classification, and immediate tactical dispatch actions.
-Return bounding box regions as percentages (top, left, width, height from 5 to 85) so they overlay cleanly on the viewport.`;
+Provide a strictly grounded, structured computer-vision & emergency damage assessment based ONLY on what is visible in the image:
+1. Classify overallSeverity strictly as one of: CRITICAL, HIGH, MODERATE, LOW.
+2. Assign an EMS-98 damage classification grade (e.g., "D5 Destroyed", "D4 Very Heavy", "D3 Substantial", "D2 Moderate", "D1 Slight").
+3. Provide 3 concise structured damage observations covering structural integrity, inundation/flood extent, and civilian/access risks.
+4. Detect visible hazard/target classes with counts, confidence on a 0-100 scale (e.g. 92.5), and bounding box coordinates strictly on a 5-85 percentage scale relative to the image frame.
+5. Provide severity-calibrated emergency response recommendations as decision-support guidance (never claim real-world dispatch has occurred).`;
 
       const { response, modelUsed } = await generateContentWithRetryAndFallback(
         ai,
@@ -336,15 +376,31 @@ Return bounding box regions as percentages (top, left, width, height from 5 to 8
           },
           config: {
             systemInstruction:
-              "You are the RESQ AI Multimodal Computer Vision & Disaster Assessment Engine. Analyze satellite and UAV reconnaissance imagery with high tactical precision.",
+              "You are the RESQ AI Multimodal Computer Vision & Disaster Assessment Engine. Analyze satellite and UAV reconnaissance imagery with high tactical precision. Output percentages from 0 to 100 for confidence scores and 5 to 85 for bounding boxes.",
             responseMimeType: "application/json",
             responseSchema: {
               type: Type.OBJECT,
               properties: {
                 summary: { type: Type.STRING },
-                overallSeverity: { type: Type.STRING },
+                overallSeverity: {
+                  type: Type.STRING,
+                  enum: ["CRITICAL", "HIGH", "MODERATE", "LOW"],
+                },
+                ems98Grade: { type: Type.STRING },
                 waterDepthEstimateMeters: { type: Type.NUMBER },
                 confidenceScore: { type: Type.NUMBER },
+                observations: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      aspect: { type: Type.STRING },
+                      observation: { type: Type.STRING },
+                      severityImpact: { type: Type.STRING },
+                    },
+                    required: ["aspect", "observation", "severityImpact"],
+                  },
+                },
                 detections: {
                   type: Type.ARRAY,
                   items: {
@@ -376,22 +432,113 @@ Return bounding box regions as percentages (top, left, width, height from 5 to 8
                   },
                 },
                 recommendedAction: { type: Type.STRING },
+                responseRecommendations: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      priority: {
+                        type: Type.STRING,
+                        enum: ["IMMEDIATE", "URGENT", "MONITOR"],
+                      },
+                      action: { type: Type.STRING },
+                      rationale: { type: Type.STRING },
+                    },
+                    required: ["priority", "action", "rationale"],
+                  },
+                },
               },
               required: [
                 "summary",
                 "overallSeverity",
+                "ems98Grade",
                 "waterDepthEstimateMeters",
                 "confidenceScore",
+                "observations",
                 "detections",
                 "recommendedAction",
+                "responseRecommendations",
               ],
             },
           },
         }
       );
 
-      const parsed = JSON.parse((response.text ?? "{}").trim());
-      res.json({ ok: true, modelUsed, result: parsed });
+      const raw = JSON.parse((response.text ?? "{}").trim()) as {
+        summary?: string;
+        overallSeverity?: string;
+        ems98Grade?: string;
+        waterDepthEstimateMeters?: number;
+        confidenceScore?: number;
+        observations?: Array<{
+          aspect?: string;
+          observation?: string;
+          severityImpact?: string;
+        }>;
+        detections?: Array<{
+          label?: string;
+          category?: string;
+          count?: number;
+          geoZone?: string;
+          status?: string;
+          confidence?: number;
+          boxTopPct?: number;
+          boxLeftPct?: number;
+          boxWidthPct?: number;
+          boxHeightPct?: number;
+        }>;
+        recommendedAction?: string;
+        responseRecommendations?: Array<{
+          priority?: string;
+          action?: string;
+          rationale?: string;
+        }>;
+      };
+
+      const normalizedDetections = (raw.detections ?? []).map((det, idx) => ({
+        label: det.label || `Detection ${idx + 1}`,
+        category: det.category || "Hazard",
+        count: Math.max(1, Math.round(Number(det.count) || 1)),
+        geoZone: det.geoZone || (sectorName || "Active AOI"),
+        status: det.status || "Assessed",
+        confidence: normalizeConfidencePct(det.confidence, 88),
+        boxTopPct: normalizeBoxPct(det.boxTopPct, 14 + idx * 16, 4, 74),
+        boxLeftPct: normalizeBoxPct(det.boxLeftPct, 10 + idx * 18, 4, 72),
+        boxWidthPct: normalizeBoxPct(det.boxWidthPct, 24, 14, 38),
+        boxHeightPct: normalizeBoxPct(det.boxHeightPct, 24, 14, 38),
+      }));
+
+      const normalizedResult = {
+        summary: raw.summary || "Visual assessment completed.",
+        overallSeverity: normalizeSeverityLabel(raw.overallSeverity),
+        ems98Grade: raw.ems98Grade || "D3 Substantial",
+        waterDepthEstimateMeters: Math.max(
+          0,
+          Math.round((Number(raw.waterDepthEstimateMeters) || 0) * 10) / 10
+        ),
+        confidenceScore: normalizeConfidencePct(raw.confidenceScore, 91),
+        observations: (raw.observations ?? []).map((obs) => ({
+          aspect: obs.aspect || "Damage Observation",
+          observation: obs.observation || "",
+          severityImpact: obs.severityImpact || "HIGH",
+        })),
+        detections: normalizedDetections,
+        recommendedAction:
+          raw.recommendedAction ||
+          "Prioritize reconnaissance and life-safety access routing.",
+        responseRecommendations: (raw.responseRecommendations ?? []).map(
+          (rec) => ({
+            priority: rec.priority || "URGENT",
+            action: rec.action || "",
+            rationale: rec.rationale || "",
+          })
+        ),
+        isSampleDemoData: isSampleDemo,
+        modelUsed,
+        sectorName: sectorName || "Brahmaputra Delta",
+      };
+
+      res.json({ ok: true, modelUsed, result: normalizedResult });
     } catch (err: unknown) {
       sendGeminiError(res, err, "Failed to run Gemini imagery analysis.");
     }
@@ -458,22 +605,68 @@ Synthesize concise, deterministic operational updates from each of the 6 special
 
   app.post("/api/generate-sitrep", async (req, res) => {
     try {
-      const { incidentName, sector, activeDispatches, affectedPopulation } = req.body as {
+      const {
+        incidentName,
+        sector,
+        activeDispatches,
+        affectedPopulation,
+        markersSummary,
+        directivesSummary,
+        visionSummary,
+      } = req.body as {
         incidentName?: string;
         sector?: string;
         activeDispatches?: number;
         affectedPopulation?: string;
+        markersSummary?: Array<{
+          title: string;
+          severity: string;
+          coordinates: string;
+          damageInfo: string;
+          recommendedAction: string;
+        }>;
+        directivesSummary?: Array<{
+          priority: number;
+          title: string;
+          status: string;
+          recommendedAction: string;
+        }>;
+        visionSummary?: {
+          overallSeverity?: string;
+          ems98Grade?: string;
+          summary?: string;
+          recommendedAction?: string;
+        } | null;
       };
 
       const ai = getGeminiClient();
 
-      const prompt = `Generate a concise OASIS CAP v1.2 compliant tactical Situation Report (SITREP) for:
-Incident: ${incidentName || "Cyclone Vajra — Delta Sector Inundation"}
-Sector: ${sector || "Brahmaputra Basin (26.5780° N, 92.8777° E)"}
-Affected Population: ${affectedPopulation || "142,800"}
-Active Field Dispatches: ${activeDispatches ?? 3}
+      const prompt = `Generate a professional OASIS CAP v1.2 Situation Report (SITREP) strictly grounded in the provided DEMO DATA below (never claim real-world emergency dispatch occurred; clearly frame actions as decision-support recommendations):
 
-Include executive summary, key infrastructure hazards, priority rescue allocations, and CAP broadcast headline.`;
+Incident: ${incidentName || "Cyclone Vajra — Delta Sector Inundation (DEMO DATA)"}
+Location / Sector: ${sector || "Brahmaputra Basin (26.5780° N, 92.8777° E)"}
+Simulated Affected Population: ${affectedPopulation || "142,800"}
+Simulated Planning Directives Activated: ${activeDispatches ?? 0}
+
+Map Incidents (DEMO DATA):
+${JSON.stringify(markersSummary ?? [], null, 2)}
+
+Triage Directives (DEMO DATA):
+${JSON.stringify(directivesSummary ?? [], null, 2)}
+
+Latest Vision Analysis Finding (if run):
+${JSON.stringify(visionSummary ?? null, null, 2)}
+
+Return:
+- capHeadline: concise briefing title mentioning DEMO DATA
+- incidentLocation: exact sector/coordinates
+- urgency: e.g. "Immediate (Demo Exercise)"
+- severity: CRITICAL, HIGH, MODERATE, or LOW
+- executiveSummary: 2-3 sentence incident summary grounded in the above data
+- keyObservations: 3 to 5 crisp damage/hazard observations from the markers & vision data
+- infrastructureStatus: summary of critical infrastructure damage (bridges, power grid, health clinics)
+- recommendations: 3 to 5 prioritized emergency response recommendations calibrated by severity
+- nextOperationalWindow: next review window`;
 
       const { response, modelUsed } = await generateContentWithRetryAndFallback(
         ai,
@@ -481,24 +674,39 @@ Include executive summary, key infrastructure hazards, priority rescue allocatio
           contents: prompt,
           config: {
             systemInstruction:
-              "You are an emergency command operations officer generating official OASIS CAP v1.2 Situation Reports.",
+              "You are an emergency command planning officer generating structured OASIS CAP v1.2 Situation Reports strictly from provided DEMO DATA. Never invent locations or claim real emergency dispatches.",
             responseMimeType: "application/json",
             responseSchema: {
               type: Type.OBJECT,
               properties: {
                 capHeadline: { type: Type.STRING },
+                incidentLocation: { type: Type.STRING },
                 urgency: { type: Type.STRING },
-                severity: { type: Type.STRING },
+                severity: {
+                  type: Type.STRING,
+                  enum: ["CRITICAL", "HIGH", "MODERATE", "LOW"],
+                },
                 executiveSummary: { type: Type.STRING },
+                keyObservations: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
                 infrastructureStatus: { type: Type.STRING },
+                recommendations: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
                 nextOperationalWindow: { type: Type.STRING },
               },
               required: [
                 "capHeadline",
+                "incidentLocation",
                 "urgency",
                 "severity",
                 "executiveSummary",
+                "keyObservations",
                 "infrastructureStatus",
+                "recommendations",
                 "nextOperationalWindow",
               ],
             },
@@ -506,8 +714,20 @@ Include executive summary, key infrastructure hazards, priority rescue allocatio
         }
       );
 
-      const parsed = JSON.parse((response.text ?? "{}").trim());
-      res.json({ ok: true, modelUsed, sitrep: parsed });
+      const parsed = JSON.parse((response.text ?? "{}").trim()) as Record<
+        string,
+        unknown
+      >;
+      res.json({
+        ok: true,
+        modelUsed,
+        sitrep: {
+          ...parsed,
+          generatedAtUtc: new Date().toISOString(),
+          modelUsed,
+          isDemoData: true,
+        },
+      });
     } catch (err: unknown) {
       sendGeminiError(res, err, "SITREP generation failed.");
     }
