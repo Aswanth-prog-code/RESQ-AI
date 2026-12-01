@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build & cache outputs
+build/
+dist/
+coverage/
+.vite/
+.cache/
+
+# Environment & local secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Platform & tooling caches
+.aistudio/
+.gmp_cache/
+*.zip
+
+# Logs & OS/Editor metadata
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

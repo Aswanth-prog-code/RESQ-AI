@@ -1,0 +1,6 @@
+{
+  "name": "RESQ AI",
+  "description": "Intelligent Disaster Assessment & Multi-Agent Emergency Response Platform combining satellite imagery, UAV feeds, and geospatial intelligence.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

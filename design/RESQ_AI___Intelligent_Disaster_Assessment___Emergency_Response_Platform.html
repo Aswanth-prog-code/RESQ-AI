@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>RESQ AI — Intelligent Disaster Assessment &amp; Emergency Response Platform</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary":"#ffddc3","on-secondary-fixed-variant":"#005045","surface-variant":"#2c3545","on-error-container":"#ffdad6","surface-container-lowest":"#050e1c","primary-fixed-dim":"#00d9ff","primary":"#afecff","inverse-surface":"#d9e3f7","on-tertiary-fixed-variant":"#6d3a00","surface-container":"#16202f","inverse-on-surface":"#273140","on-error":"#690005","surface-container-low":"#121c2a","inverse-primary":"#00687b","secondary-container":"#00bea5","surface-container-high":"#212a39","on-primary-fixed":"#001f26","on-surface-variant":"#bbc9ce","error":"#ffb4ab","on-secondary-container":"#00463c","on-tertiary-fixed":"#2e1500","tertiary-container":"#ffb87b","on-surface":"#d9e3f7","on-secondary-fixed":"#00201b","tertiary-fixed":"#ffdcc2","on-tertiary-container":"#7e4400","on-primary-fixed-variant":"#004e5d","surface-container-highest":"#2c3545","on-tertiary":"#4c2700","surface":"#0a1422","surface-tint":"#00d9ff","surface-dim":"#0a1422","on-primary-container":"#005b6c","primary-fixed":"#aeecff","outline-variant":"#3c494d","on-primary":"#003641","on-secondary":"#00382f","outline":"#859398","error-container":"#93000a","on-background":"#d9e3f7","secondary":"#44ddc2","tertiary-fixed-dim":"#ffb77a","primary-container":"#00d9ff","background":"#0a1422","secondary-fixed":"#68fade","surface-bright":"#303a49","secondary-fixed-dim":"#44ddc2"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"gutter-tablet":"1rem","margin-tablet":"1.5rem","margin-desktop":"2rem","space-xl":"2.5rem","space-lg":"1.5rem","space-md":"1rem","space-xs":"0.25rem","space-sm":"0.5rem","margin":"1rem","gutter":"1rem","gutter-desktop":"1.5rem"},fontFamily:{"headline-lg":["Space Grotesk"],"body-lg":["Inter"],"label-lg":["Space Grotesk"],"headline-md":["Space Grotesk"],"label-md":["Space Grotesk"],"headline-sm":["Space Grotesk"],"display-lg-mobile":["Space Grotesk"],"label-sm":["Space Grotesk"],"telemetry-code":["Space Grotesk"],"body-md":["Inter"],"body-sm":["Inter"],"headline-lg-mobile":["Space Grotesk"],"display-lg":["Space Grotesk"]},fontSize:{"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"500"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"0em","fontWeight":"600"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-sm":["10px",{"lineHeight":"14px","letterSpacing":"0.08em","fontWeight":"700"}],"telemetry-code":["12px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"500"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"0em","fontWeight":"600"}],"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.4)] border-b border-primary-fixed-dim/20"><div class="h-20 w-full px-gutter-desktop mx-auto flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md shrink-0"><img alt="RESQ AI Geospatial Emblem" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDqA1EFee42cEv5DG1PwlhKmwpbnaoGr7zGmZmITgZGVunQ0gYAK3wwTctRQH69X54kjIcu9uPAyrn5eRQf--58EykTG2OMVUdcF5r2CFeWPhfxJCuZaqHZFjGt-VhvHtwmYoKjZ2aWjdwthr8GkQuuPU8lCOfMMdpflcTFoO8I_6oKPPmCeRTUUXWv09z1E4OyEkrWwhHHeJWo5dAJ6LZP35DqOEqaOm80puqIsaoC"/><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm uppercase text-on-surface tracking-wider font-bold">RESQ AI</span><span class="px-space-xs py-0.5 rounded bg-primary-container/15 text-primary-fixed-dim font-label-sm text-label-sm uppercase tracking-widest border border-primary-fixed-dim/40 shadow-[0_0_12px_rgba(0,217,255,0.25)]">v2.4 ORBITAL</span></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-surface-container-high text-primary font-bold rounded-lg shadow-[inset_0_0_8px_rgba(0,217,255,0.15)]"><a aria-current="page" class="px-space-sm py-space-xs uppercase tracking-wider transition-all bg-surface-container-high text-primary font-bold rounded-lg shadow-[inset_0_0_8px_rgba(0,217,255,0.15)]" data-path="about" href="#">About</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="capabilities" href="#">Capabilities</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="workflow" href="#">Workflow</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="multi-agent-ai" href="#">Multi-Agent AI</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="geospatial-intel" href="#">Geospatial Intel</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="command-centre" href="#">Command Centre</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="tech-stack" href="#">Tech Stack</a><a class="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" data-path="impact" href="#">Impact</a></nav><div class="flex items-center gap-space-md shrink-0"><div class="hidden 2xl:flex flex-col items-end text-right border-r border-outline-variant/40 pr-space-md"><div class="flex items-center gap-space-xs font-telemetry-code text-telemetry-code text-secondary"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span></span>SATELLITE SYNC: ACTIVE</div><span class="font-label-sm text-label-sm text-on-surface-variant tracking-wider">EO ORBIT: INSAT-3DR / SENTINEL-1</span></div><a class="hidden sm:inline-flex items-center justify-center px-space-md py-space-sm rounded bg-primary-container text-on-primary font-label-md text-label-md uppercase tracking-wider shadow-[0_0_16px_rgba(0,217,255,0.45)] hover:shadow-[0_0_24px_rgba(0,217,255,0.7)] hover:bg-primary transition-all" data-path="command-centre" href="#">Launch Command Centre</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-surface relative min-h-screen bg-[radial-gradient(#16202f_1px,transparent_1px)] [background-size:20px_20px]"><div class="flex flex-col w-full text-on-surface">
+<!-- ====================================================================
+       1. HERO SECTION
+       ==================================================================== -->
+<section class="relative w-full px-gutter-desktop py-space-xl overflow-hidden bg-surface-container-lowest">
+<!-- Atmospheric glows -->
+<div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-primary/10 blur-[120px] pointer-events-none"></div>
+<div class="absolute top-1/3 -right-32 w-[30rem] h-[30rem] rounded-full bg-secondary/10 blur-[140px] pointer-events-none"></div>
+<div class="max-w-7xl mx-auto flex flex-col gap-space-lg relative z-10">
+<!-- Telemetry Eyebrow -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="inline-flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-high shadow-sm text-primary-fixed-dim font-telemetry-code text-telemetry-code">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-fixed-dim opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary-fixed-dim"></span>
+</span>
+<span>AGENTIC AI • SATELLITE INTELLIGENCE • DISASTER RESPONSE</span>
+</div>
+<div class="hidden sm:inline-flex items-center gap-space-xs font-telemetry-code text-telemetry-code text-secondary">
+<span class="material-symbols-outlined text-[15px]">satellite_alt</span>
+<span>ORBIT: NISAR / SENTINEL-1 SAR [L-BAND ACTIVE]</span>
+</div>
+</div>
+<!-- Main Headline + Value Subtitle -->
+<div class="space-y-space-sm max-w-4xl">
+<h1 class="font-display-lg text-display-lg tracking-tight text-on-surface">
+          See the Disaster. <br class="hidden sm:inline"/>
+<span class="text-primary-fixed-dim">Understand the Impact.</span> <br/>
+          Plan the Response.
+        </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
+          An AI-powered disaster intelligence platform that combines satellite imagery, UAV synthetic feeds, and geospatial intelligence to detect affected areas, quantify structural damage, and synthesize autonomous emergency orchestrations in real time.
+        </p>
+</div>
+<!-- Interactive Action Row & Live Telemetry Chips -->
+<div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+<a class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded bg-primary-container text-on-primary font-label-lg text-label-lg uppercase tracking-wider shadow-[0_0_20px_rgba(0,217,255,0.4)] hover:bg-primary transition-all" href="#capabilities">
+<span>Explore Platform</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+<a class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded bg-surface-container-high hover:bg-surface-variant text-secondary font-label-lg text-label-lg uppercase tracking-wider transition-all" href="#workflow">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+<span>Discover How It Works</span>
+</a>
+<!-- Real-time metrics bar -->
+<div class="flex flex-wrap items-center gap-space-sm pl-0 lg:pl-space-md font-telemetry-code text-telemetry-code text-on-surface-variant">
+<span class="px-space-sm py-1 rounded bg-surface-container text-primary">LAT: 19.0760° N, LON: 72.8777° E</span>
+<span class="px-space-sm py-1 rounded bg-surface-container text-tertiary-container">SURFACE WATER INUNDATION: +340%</span>
+<span class="px-space-sm py-1 rounded bg-surface-container text-secondary">AI CONFIDENCE: 98.4%</span>
+</div>
+</div>
+<!-- Hero Visual Showcase: HUD Framed Satellite Inundation Telemetry View -->
+<div class="relative w-full rounded-xl overflow-hidden bg-surface-container-high shadow-2xl mt-space-sm">
+<!-- Synthetic Aerial Telemetry Image -->
+<div class="relative w-full aspect-[16/9] lg:aspect-[21/9] overflow-hidden">
+<img alt="Cinematic flooded river basin satellite telemetry view with tactical HUD overlay" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3a0On7HlehQO6kCjPm83KJtkSj0rAzc0X0VK8hfB9BKo5TgsbzyPPLgTRV_t9v44IFoEBMjG7z9BU5W2VRzI00p-RaqdOP46yhAF6-bNxdpRSsbksxd1jdA8hsbQy76fpQWJBmjQVby5Pm_PnKaG9HmGqsIrNUKL5FMACPxQuwMLhJ0aGHSGCMoxD-RBO2IGqsxTL6HavTzP4ZE6cDgUAoot0toXPD-CVUDgCudw"/>
+<!-- Tactical HUD Grid & Overlays -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent pointer-events-none"></div>
+<!-- Upper HUD Registration Marks -->
+<div class="absolute top-4 left-4 flex items-center gap-space-xs font-telemetry-code text-telemetry-code text-primary bg-surface-container-lowest/80 backdrop-blur px-space-sm py-1 rounded">
+<span class="material-symbols-outlined text-[16px]">grid_4x4</span>
+<span>GRID: DELTA-7749 // ORTHORECTIFIED EO-SAR</span>
+</div>
+<div class="absolute top-4 right-4 flex items-center gap-space-xs font-telemetry-code text-telemetry-code text-secondary bg-surface-container-lowest/80 backdrop-blur px-space-sm py-1 rounded">
+<span class="h-2 w-2 rounded-full bg-secondary animate-pulse"></span>
+<span>SWARM CONSENSUS: 6 AGENTS SYNCHRONIZED</span>
+</div>
+<!-- Target Bounding Box 1: Zone A-4 -->
+<div class="absolute top-[28%] left-[22%] w-[26%] h-[32%] rounded bg-primary-container/10 p-2 flex flex-col justify-between pointer-events-none shadow-[0_0_15px_rgba(0,217,255,0.25)]">
+<div class="flex items-center justify-between text-primary-fixed-dim font-telemetry-code text-[11px] bg-surface-container-lowest/85 px-1.5 py-0.5 rounded">
+<span>[CRITICAL INUNDATION ZONE A-4]</span>
+<span class="text-tertiary-container font-bold">+4.2M PEAK</span>
+</div>
+<div class="flex items-center gap-1 text-secondary font-telemetry-code text-[10px] self-end bg-surface-container-lowest/85 px-1.5 py-0.5 rounded">
+<span class="material-symbols-outlined text-[12px]">water</span>
+<span>100% SAR PENETRATION</span>
+</div>
+</div>
+<!-- Target Bounding Box 2: Damaged Infrastructure Bridge -->
+<div class="absolute bottom-[24%] right-[24%] w-[28%] h-[28%] rounded bg-tertiary-container/10 p-2 flex flex-col justify-between pointer-events-none shadow-[0_0_15px_rgba(255,184,123,0.3)]">
+<div class="flex items-center justify-between text-tertiary-container font-telemetry-code text-[11px] bg-surface-container-lowest/85 px-1.5 py-0.5 rounded">
+<span>[DAMAGED INFRASTRUCTURE - BRIDGE 02]</span>
+<span class="text-error font-bold">STRUCTURAL SEVER</span>
+</div>
+<div class="flex items-center gap-1 text-primary font-telemetry-code text-[10px] bg-surface-container-lowest/85 px-1.5 py-0.5 rounded self-start">
+<span>REROUTE VECTORS COMPUTED</span>
+</div>
+</div>
+<!-- Target Pin: Evacuation Craft -->
+<div class="absolute bottom-[16%] left-[45%] flex items-center gap-2 bg-surface-container-lowest/90 px-space-sm py-1 rounded backdrop-blur text-secondary font-telemetry-code text-telemetry-code">
+<span class="material-symbols-outlined text-[15px] animate-pulse">sailing</span>
+<span>[EVACUATION CRAFT DETECTED: 04 UNITS ACTIVE]</span>
+</div>
+</div>
+<!-- HUD Bottom Bar -->
+<div class="w-full bg-surface-container-low px-space-md py-space-sm flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md font-telemetry-code text-telemetry-code text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="text-primary font-bold">EO SENSOR:</span> CARTOSAT-3 / RISAT-1A</span>
+<span class="hidden md:flex items-center gap-1"><span class="text-primary font-bold">SPATIAL RES:</span> 0.28M / PIXEL</span>
+<span class="hidden sm:flex items-center gap-1"><span class="text-secondary font-bold">CLOUD COVER FILTER:</span> PENETRATED VIA RADAR</span>
+</div>
+<div class="flex items-center gap-space-xs font-telemetry-code text-telemetry-code text-primary-fixed-dim">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>AUTONOMOUS INFERENCE TIMESTAMP: 00:04:12 UTC</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       2. ABOUT SECTION
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface" id="about">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Narrative Left Column -->
+<div class="lg:col-span-7 space-y-space-md">
+<div class="inline-flex items-center gap-space-xs text-primary font-label-sm text-label-sm uppercase tracking-widest">
+<span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+<span>About the RESQ Initiative</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Turning Disaster Data into <span class="text-primary">Life-Saving Intelligence</span>
+</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+          In sudden-onset disasters—cyclones, catastrophic floods, seismic disruptions—critical time is lost deciphering fragmented, uncalibrated earth observation streams. RESQ AI transforms terabytes of raw orbital and aerial feeds into verifiable, ground-truth action vectors for first responders and command centers within minutes.
+        </p>
+<!-- 3 Value Pillars -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-xs">
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs">
+<span class="material-symbols-outlined text-primary text-[28px]">speed</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Rapid Ingestion</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time downlink of optical, SAR radar, and drone streams with sub-minute ingestion pipelines.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs">
+<span class="material-symbols-outlined text-secondary text-[28px]">precision_manufacturing</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Agentic Precision</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Autonomous multi-agent consensus algorithms cross-verifying damage before human dispatch.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs">
+<span class="material-symbols-outlined text-tertiary-container text-[28px]">verified_user</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Zero Hallucination</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Deterministic spatial coordinate anchoring anchored to GDAL and GIS ground topology.</p>
+</div>
+</div>
+</div>
+<!-- Right Column: Interactive Telemetry Pipeline Visual -->
+<div class="lg:col-span-5 p-space-lg rounded-xl bg-surface-container-high space-y-space-md shadow-xl">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<img alt="RESQ AI Brand Emblem" class="w-8 h-8 rounded-sm object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDqA1EFee42cEv5DG1PwlhKmwpbnaoGr7zGmZmITgZGVunQ0gYAK3wwTctRQH69X54kjIcu9uPAyrn5eRQf--58EykTG2OMVUdcF5r2CFeWPhfxJCuZaqHZFjGt-VhvHtwmYoKjZ2aWjdwthr8GkQuuPU8lCOfMMdpflcTFoO8I_6oKPPmCeRTUUXWv09z1E4OyEkrWwhHHeJWo5dAJ6LZP35DqOEqaOm80puqIsaoC"/>
+<span class="font-headline-sm text-headline-sm text-on-surface">Data Fusion Pipeline</span>
+</div>
+<span class="font-telemetry-code text-telemetry-code text-secondary bg-surface-container-lowest px-2 py-0.5 rounded">STATUS: OPTIMAL</span>
+</div>
+<div class="space-y-space-xs font-telemetry-code text-telemetry-code">
+<!-- Pipeline item 1 -->
+<div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">satellite_alt</span>
+<span>Optical Feeds (Landsat-9 / Sentinel-2)</span>
+</div>
+<span class="text-secondary">420 MB/s</span>
+</div>
+<!-- Pipeline item 2 -->
+<div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[18px]">radar</span>
+<span>SAR Radar (RISAT-1A / Sentinel-1)</span>
+</div>
+<span class="text-secondary">CLOUDLESS</span>
+</div>
+<!-- Pipeline item 3 -->
+<div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-tertiary-container text-[18px]">flight</span>
+<span>Tactical UAV Drone Telemetry</span>
+</div>
+<span class="text-secondary">ACTIVE SWARM</span>
+</div>
+<!-- Pipeline item 4 -->
+<div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">map</span>
+<span>Digital Elevation Models (DEM / GIS)</span>
+</div>
+<span class="text-secondary">1M DEPTH</span>
+</div>
+</div>
+<div class="p-space-sm rounded bg-surface-container text-center space-y-1">
+<div class="flex items-center justify-center gap-2 font-headline-sm text-headline-sm text-primary">
+<span class="material-symbols-outlined text-[20px] animate-spin">cyclone</span>
+<span>RESQ Neural Ingestion Engine</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Deterministic Multi-Agent Consensus Layer</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       3. THE CHALLENGE
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface-container-low">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<span class="text-error font-label-sm text-label-sm uppercase tracking-widest font-bold">Operational Friction in Disaster Theater</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Every Disaster Creates Critical Information Gaps
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Conventional emergency response models rely on delayed visual surveys and fragmented phone chains, costing precious hours when survivability curves drop sharply.
+        </p>
+</div>
+<!-- 7 Challenge Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-space-md">
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[22px]">source</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Fragmented Data Sources</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Satellite feeds, ground radio reports, and municipal databases remain locked in non-interoperable agency silos.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">cloud_off</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Cloud Cover Blindness</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Monsoon cloudbursts and cyclone shields render standard optical earth imagery completely opaque for days.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[22px]">hourglass_empty</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Latency in Assessment</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Traditional manual ground inspections require 48 to 72 hours just to map the boundary of structural destruction.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[22px]">move_group</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Misallocated Resources</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Relief assets and boats are routed based on guesswork rather than empirical population density at peril.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[22px]">crisis_alert</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Infrastructure Bottlenecks</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Unmonitored bridge collapses and mudslides strand first responders en route, creating secondary emergency crises.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">hub</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Lack of Coordination</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Civil defense, fire brigades, and air-relief squads execute uncoordinated plans with divergent priority metrics.</p>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container space-y-space-xs shadow-md md:col-span-2 lg:col-span-3 xl:col-span-2">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary-fixed-dim">
+<span class="material-symbols-outlined text-[22px]">notifications_paused</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Cognitive Telemetry Overload</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Command commanders face raw geospatial files and unstructured sensor dumps without clear synthetic recommendations.</p>
+</div>
+</div>
+<!-- Highlighting Banner -->
+<div class="w-full p-space-md rounded-xl bg-surface-container-high flex flex-col md:flex-row items-center justify-between gap-space-md shadow-lg">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[32px]">sync_alt</span>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface">Bridging the Gap</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">From Fragmented Sensory Chaos to Actionable Autonomous Situational Awareness.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-primary bg-surface-container-lowest px-space-md py-space-xs rounded">
+          TIME-TO-ACTION REDUCED FROM 48H TO 12 MIN
+        </div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       4. CORE CAPABILITIES
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface" id="capabilities">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs">
+<span class="text-secondary font-label-sm text-label-sm uppercase tracking-widest font-bold">Orbital-to-Tactical Intelligence Engine</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          One Platform. Multiple Layers of Disaster Intelligence.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
+          Eight synchronized deep-tech capabilities engineered to process complex remote sensing data into precise, actionable life-safety decisions.
+        </p>
+</div>
+<!-- 4x2 Responsive Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Cap 01 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-primary">
+<span class="font-telemetry-code text-telemetry-code">01 // INGESTION</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">cloud_sync</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Multisource Data Integration</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ingests Sentinel, Landsat, ISRO Cartosat-3, and drone swarm streams via unified raster pipelines.</p>
+</div>
+<!-- Cap 02 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-telemetry-code text-telemetry-code">02 // COMPUTER VISION</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">visibility</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">AI Object Detection</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Fine-tuned YOLOv11 and Segment Anything Models (SAM) identify submerged transit, roofs, and stranded clusters.</p>
+</div>
+<!-- Cap 03 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-tertiary-container">
+<span class="font-telemetry-code text-telemetry-code">03 // DAMAGE MATRIX</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">domain_disabled</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Automated Damage Assessment</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Automated FEMA and Copernicus damage grading (Minor, Major, Destroyed) at sub-parcel structural precision.</p>
+</div>
+<!-- Cap 04 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-primary">
+<span class="font-telemetry-code text-telemetry-code">04 // TOPOLOGY</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">terrain</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Geospatial Intelligence</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">DEM digital elevation calculations, hydrological water runoff vectors, and landslide slip predictions.</p>
+</div>
+<!-- Cap 05 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-telemetry-code text-telemetry-code">05 // DIFFERENTIAL</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">history_toggle_off</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Multi-Temporal Change</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pixel-level delta extraction comparing pre-disaster baseline orbits with real-time post-event synthetic passes.</p>
+</div>
+<!-- Cap 06 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-primary-fixed-dim">
+<span class="font-telemetry-code text-telemetry-code">06 // AGENTIC AI</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">psychology</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Agentic AI Coordination</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Autonomous multi-agent orchestration reasoning through concurrent spatial vectors and life-critical triage.</p>
+</div>
+<!-- Cap 07 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-tertiary-container">
+<span class="font-telemetry-code text-telemetry-code">07 // LOGISTICS</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">alt_route</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Intelligent Response Planning</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time dynamic rerouting, safe staging base allocation, and airdrop coordinate synthesis.</p>
+</div>
+<!-- Cap 08 -->
+<div class="p-space-md rounded-xl bg-surface-container-low space-y-space-xs hover:bg-surface-container transition-all shadow-md group">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-telemetry-code text-telemetry-code">08 // VISUALIZATION</span>
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">layers</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Geospatial 3D HUD</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Interactive 3D digital twin terrain, flood depth heatmaps, and augmented commander tactical views.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       5. HOW IT WORKS
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface-container-lowest" id="workflow">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<span class="text-primary font-label-sm text-label-sm uppercase tracking-widest font-bold">Operational Lifecycle</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          From Orbital Acquisition to Rapid Tactical Deployment
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          A continuous, low-latency 6-stage telemetry-to-tactics pipeline delivering reliable ground insights.
+        </p>
+</div>
+<!-- Horizontal 6-Step Workflow -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-space-sm relative">
+<!-- Step 1 -->
+<div class="p-space-md rounded-lg bg-surface-container-high space-y-space-xs flex flex-col justify-between shadow-md">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between text-primary">
+<span class="font-telemetry-code text-telemetry-code">STEP 01</span>
+<span class="material-symbols-outlined text-[18px]">satellite</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Collect</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Optical satellites, SAR radar, and drone swarms downlink telemetry.</p>
+</div>
+<div class="pt-space-xs text-secondary font-telemetry-code text-label-sm">INPUT STREAM</div>
+</div>
+<!-- Step 2 -->
+<div class="p-space-md rounded-lg bg-surface-container-high space-y-space-xs flex flex-col justify-between shadow-md">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-telemetry-code text-telemetry-code">STEP 02</span>
+<span class="material-symbols-outlined text-[18px]">analytics</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Analyze</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Computer vision deep learning segments water bodies and structural damage.</p>
+</div>
+<div class="pt-space-xs text-primary font-telemetry-code text-label-sm">VISION PARSING</div>
+</div>
+<!-- Step 3 -->
+<div class="p-space-md rounded-lg bg-surface-container-high space-y-space-xs flex flex-col justify-between shadow-md">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between text-primary-fixed-dim">
+<span class="font-telemetry-code text-telemetry-code">STEP 03</span>
+<span class="material-symbols-outlined text-[18px]">pin_drop</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Georeference</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sub-meter orthorectification projects detections onto GIS coordinates.</p>
+</div>
+<div class="pt-space-xs text-secondary font-telemetry-code text-label-sm">GIS ALIGNMENT</div>
+</div>
+<!-- Step 4 -->
+<div class="p-space-md rounded-lg bg-surface-container-high space-y-space-xs flex flex-col justify-between shadow-md">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between text-tertiary-container">
+<span class="font-telemetry-code text-telemetry-code">STEP 04</span>
+<span class="material-symbols-outlined text-[18px]">grading</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Assess</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Categorical FEMA damage grading classifies hazard severities.</p>
+</div>
+<div class="pt-space-xs text-tertiary-container font-telemetry-code text-label-sm">IMPACT MATRIX</div>
+</div>
+<!-- Step 5 -->
+<div class="p-space-md rounded-lg bg-surface-container-high space-y-space-xs flex flex-col justify-between shadow-md">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between text-primary">
+<span class="font-telemetry-code text-telemetry-code">STEP 05</span>
+<span class="material-symbols-outlined text-[18px]">diversity_3</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Coordinate</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Autonomous multi-agent swarms reason over priorities and safety.</p>
+</div>
+<div class="pt-space-xs text-secondary font-telemetry-code text-label-sm">AGENT CONSENSUS</div>
+</div>
+<!-- Step 6 -->
+<div class="p-space-md rounded-lg bg-surface-container-high space-y-space-xs flex flex-col justify-between shadow-md">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-telemetry-code text-telemetry-code">STEP 06</span>
+<span class="material-symbols-outlined text-[18px]">campaign</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Recommend</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">First-responder dispatch protocols and evacuation corridors generated.</p>
+</div>
+<div class="pt-space-xs text-primary font-telemetry-code text-label-sm">TACTICAL ACTION</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       6. MULTI-AGENT AI INTELLIGENCE
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface" id="multi-agent-ai">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<div class="inline-flex items-center gap-2 text-primary font-telemetry-code text-telemetry-code">
+<span class="h-2 w-2 rounded-full bg-primary animate-ping"></span>
+<span>AUTONOMOUS ORCHESTRATION ARCHITECTURE</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Specialized Agents. Unified Disaster Intelligence.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Rather than relying on a single black-box model, RESQ AI employs 6 domain-specific agents cooperating via consensus protocols to eliminate false positives in critical emergencies.
+        </p>
+</div>
+<!-- Orchestration Diagram Canvas -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low relative overflow-hidden shadow-2xl">
+<!-- Central Orchestrator Node -->
+<div class="max-w-md mx-auto mb-space-lg p-space-md rounded-xl bg-surface-container-highest text-center space-y-space-xs shadow-xl relative z-10">
+<div class="flex items-center justify-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[24px]">hub</span>
+<span class="font-headline-sm text-headline-sm">RESQ Master Orchestrator Core</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Coordinates cross-agent reasoning loops, verifies confidence intervals, and synthesizes final tactical outputs.
+          </p>
+<div class="inline-flex items-center gap-2 font-telemetry-code text-telemetry-code text-primary bg-surface-container-lowest px-space-sm py-0.5 rounded">
+<span>LLM BACKBONE: GEMINI 1.5 PRO (MULTIMODAL)</span>
+</div>
+</div>
+<!-- 6 Specialized Agent Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md relative z-10">
+<!-- Agent 1 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-telemetry-code text-telemetry-code text-primary">[AGENT-01]</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-secondary font-telemetry-code text-[11px]">ACTIVE</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Vision Analysis Agent</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Executes multi-spectral raster decomposition, cloud masking, and segmented flood contour boundaries.</p>
+<div class="pt-space-xs font-telemetry-code text-body-sm text-on-surface-variant">MODEL: YOLOv11 + SAM-2</div>
+</div>
+<!-- Agent 2 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-telemetry-code text-telemetry-code text-secondary">[AGENT-02]</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-secondary font-telemetry-code text-[11px]">ACTIVE</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Geospatial Intelligence Agent</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Performs GIS coordinate transforms, EPSG projections, and overlays spatial cadastre layers.</p>
+<div class="pt-space-xs font-telemetry-code text-body-sm text-on-surface-variant">STACK: GDAL / PostGIS / Rasterio</div>
+</div>
+<!-- Agent 3 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-telemetry-code text-telemetry-code text-tertiary-container">[AGENT-03]</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-secondary font-telemetry-code text-[11px]">ACTIVE</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Damage Assessment Agent</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Applies structural damage classifications against pre-disaster footprint indexes to rate integrity.</p>
+<div class="pt-space-xs font-telemetry-code text-body-sm text-on-surface-variant">FRAMEWORK: FEMA / Copernicus EMS</div>
+</div>
+<!-- Agent 4 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-telemetry-code text-telemetry-code text-primary">[AGENT-04]</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-secondary font-telemetry-code text-[11px]">ACTIVE</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Spatial Reasoning Agent</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Models slope drainage directions, predicts secondary mudslide paths, and simulates hydraulic backflow.</p>
+<div class="pt-space-xs font-telemetry-code text-body-sm text-on-surface-variant">CORE: Hydro-Spatial Physics Model</div>
+</div>
+<!-- Agent 5 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-telemetry-code text-telemetry-code text-tertiary-container">[AGENT-05]</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-secondary font-telemetry-code text-[11px]">ACTIVE</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Disaster Prioritization Agent</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Calculates vulnerable population indices against isolation duration to rank rescue triage queues.</p>
+<div class="pt-space-xs font-telemetry-code text-body-sm text-on-surface-variant">ENGINE: Multi-Factor Peril Scoring</div>
+</div>
+<!-- Agent 6 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-telemetry-code text-telemetry-code text-secondary">[AGENT-06]</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-secondary font-telemetry-code text-[11px]">ACTIVE</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Response Planning Agent</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Synthesizes navigable evacuation corridors and optimal airdrop points around active flood hazards.</p>
+<div class="pt-space-xs font-telemetry-code text-body-sm text-on-surface-variant">ALGORITHM: Dynamic A* / Dijkstra GIS</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       7. GEOSPATIAL DISASTER INTELLIGENCE
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface-container-low" id="geospatial-intel">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="space-y-space-xs">
+<span class="text-secondary font-label-sm text-label-sm uppercase tracking-widest font-bold">Situational Spatial Mapping</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+            Understand Where It Happened and What Is Affected
+          </h2>
+</div>
+<!-- Filter toggles -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded bg-primary-container text-on-primary font-label-sm text-label-sm uppercase font-bold">SAR Extent</span>
+<span class="px-space-sm py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm uppercase">Thermal Signatures</span>
+<span class="px-space-sm py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm uppercase">Road Cutoffs</span>
+<span class="px-space-sm py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm uppercase">Staging Depots</span>
+</div>
+</div>
+<!-- Map Display Container -->
+<div class="relative w-full rounded-2xl overflow-hidden bg-surface-container-highest shadow-2xl p-space-md space-y-space-md">
+<!-- Interactive Cartographic Map Simulation -->
+<div class="w-full h-96 rounded-xl bg-cover bg-center relative overflow-hidden flex flex-col justify-between p-space-md" data-location="Brahmaputra River Basin, Assam" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC1BDqWkeuETNjatulON-us2czMs6_U7bluGaYgjFmGlIHn_CB17C0JqIyFsqyPJdSzy_e2x1-oxO9eCwt7dI_YmFWUXqzbgt3rh190jpZM4nv2JC2OGLNxUUwkFQ2kYmXBcoIMD1MTUopK71fK85rI50_4UZkF4Z-8FlLnYULcYV95F4E8FL4wzMWjO0O-9gwvZ90EclQp34PEp1_8jb1P1lgb7n1CRnPQjLNDh7c');">
+<!-- Tactical HUD Coordinate Overlays -->
+<div class="flex items-center justify-between text-on-surface">
+<div class="bg-surface-container-lowest/85 backdrop-blur px-space-sm py-1 rounded font-telemetry-code text-telemetry-code text-primary">
+              GEO-CENTER: 26.2006° N, 92.9376° E // BRAHMAPUTRA DELTA
+            </div>
+<div class="bg-surface-container-lowest/85 backdrop-blur px-space-sm py-1 rounded font-telemetry-code text-telemetry-code text-secondary flex items-center gap-2">
+<span class="h-2 w-2 rounded-full bg-secondary animate-ping"></span>
+<span>LIVE TELEMETRY STREAM</span>
+</div>
+</div>
+<!-- Safe Evacuation Corridor Vector Highlight Badge -->
+<div class="self-center bg-surface-container-lowest/90 backdrop-blur px-space-md py-space-xs rounded-lg shadow-xl text-center space-y-0.5">
+<div class="text-secondary font-headline-sm text-headline-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">navigation</span>
+<span>Safe Evacuation Corridor Alpha-9 Active</span>
+</div>
+<p class="font-telemetry-code text-telemetry-code text-on-surface-variant">TRAVERSABLE FOR HEAVY CONVOYS // GRADIENT &lt; 3%</p>
+</div>
+<!-- Map Scale & Elevation -->
+<div class="flex items-center justify-between text-on-surface-variant font-telemetry-code text-telemetry-code">
+<span class="bg-surface-container-lowest/85 px-space-sm py-1 rounded">ELEVATION RANGE: 14M - 88M AMSL</span>
+<span class="bg-surface-container-lowest/85 px-space-sm py-1 rounded">SCALE: 1:25,000 [DYNAMIC HUD]</span>
+</div>
+</div>
+<!-- Critical Ground Status Badges -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-sm rounded bg-surface-container flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-error shrink-0 animate-pulse"></span>
+<div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface font-bold">[ZONE A: SEVERE FLOODING]</div>
+<p class="font-body-sm text-body-sm text-error">4.2m Water Level Inundation</p>
+</div>
+</div>
+<div class="p-space-sm rounded bg-surface-container flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-tertiary-container shrink-0"></span>
+<div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface font-bold">[ZONE B: CUT-OFF COMMUNITY]</div>
+<p class="font-body-sm text-body-sm text-tertiary-container">340 Persons Isolated / Airdrop Req.</p>
+</div>
+</div>
+<div class="p-space-sm rounded bg-surface-container flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-secondary shrink-0"></span>
+<div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface font-bold">[CRITICAL INFRASTRUCTURE]</div>
+<p class="font-body-sm text-body-sm text-secondary">Metro Hospital 04: DRY / POWER ON</p>
+</div>
+</div>
+<div class="p-space-sm rounded bg-surface-container flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-error shrink-0"></span>
+<div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface font-bold">[OBSTRUCTION: HWY 66]</div>
+<p class="font-body-sm text-body-sm text-error">Submerged &amp; Impassable</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       8. MULTI-TEMPORAL DISASTER ANALYSIS
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<span class="text-primary font-label-sm text-label-sm uppercase tracking-widest font-bold">Temporal Change Detection</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Don't Just Observe the Disaster. Track Its Evolution.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Pixel-differential algorithms evaluate historical optical baselines against post-impact SAR radar orbits to delineate flood breach boundaries.
+        </p>
+</div>
+<!-- Side-by-Side Comparison UI -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+<!-- Left Panel: Baseline -->
+<div class="p-space-md rounded-xl bg-surface-container-high space-y-space-sm shadow-xl">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-telemetry-code text-telemetry-code text-on-surface">T-0 // PRE-DISASTER BASELINE</span>
+<span class="font-telemetry-code text-telemetry-code text-primary">SENTINEL-2 OPTICAL</span>
+</div>
+<div class="relative w-full h-80 rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover opacity-80" data-alt="Satellite view of lush delta river basin pre-disaster with green agricultural parcels, clearly defined river course and dry highways under sunny daytime skies" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRGSutPxPhmX1-SAU-RTbWe1ZqmIWj4pj_vjsWOgTkzptlTMInvrub3ao8Nqq965BRfe9r99OBKTuXO8m6pdToIIIajxYFnDg8wdxA4gWl7qT5JvGv4t4PxnJXKOGctmdRWK_qciBzR8bvvj7skiqp4qPTvB0CV_tQSGGIO62MzwoXj5Zfswhu9dhlLgm1pFM_5IC19SwMFQOhY3IfDwQtIcbaD2K4ndt9qQIdnQs"/>
+<div class="absolute bottom-4 left-4 bg-surface-container-lowest/90 px-space-sm py-1 rounded font-telemetry-code text-telemetry-code text-on-surface">
+              TIMESTAMP: 7 DAYS PRIOR // RIVER WATERWAY NOMINAL
+            </div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm font-telemetry-code text-telemetry-code text-on-surface-variant">
+<div class="p-2 rounded bg-surface-container">SURFACE WATER: 4.8% OF SECTOR</div>
+<div class="p-2 rounded bg-surface-container">INFRASTRUCTURE INTEGRITY: 100%</div>
+</div>
+</div>
+<!-- Right Panel: Post-Disaster Inundation -->
+<div class="p-space-md rounded-xl bg-surface-container-high space-y-space-sm shadow-xl">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-telemetry-code text-telemetry-code text-error font-bold">T+24H // POST-EVENT INUNDATION</span>
+<span class="font-telemetry-code text-telemetry-code text-secondary">RADARSAT &amp; SENTINEL-1 SAR</span>
+</div>
+<div class="relative w-full h-80 rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="High-resolution synthetic aperture radar and optical satellite capture showing severe widespread flood inundation with submerged residential districts, broken bridges, and flooded rivers glowing under false color telemetry" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4cK0rhJLMlT9qNc0Bo9g9IhhdbRHWeWrYnB9oDK903HaFziXBv2Dv0-R8asElaBz1xwsi3ZkgjGCQJ28_Ee8QubLp-vIr8zzTxQXdZf16NKPhZmpkX5HHjfbYq6IwHF80VWD_KoHSmRnxWhhyZdaVUCZ8L_JEDG15K5MbgyCn7d6FzFWHDflsPNwFwoX4L6qAKBIZAsAuoWzSuoebWtrZl9HGJCsfPXCWajKckDM"/>
+<div class="absolute top-4 right-4 bg-error/90 text-on-error font-telemetry-code text-telemetry-code px-space-sm py-1 rounded">
+              FLOOD EXTENSION: +84% VOLUME
+            </div>
+<div class="absolute bottom-4 left-4 bg-surface-container-lowest/90 px-space-sm py-1 rounded font-telemetry-code text-telemetry-code text-primary-fixed-dim">
+              POST-BREACH DELTA: 18,420 HECTARES SUBMERGED
+            </div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm font-telemetry-code text-telemetry-code text-on-surface-variant">
+<div class="p-2 rounded bg-surface-container text-tertiary-container">BREACH LOCATIONS: 08 IDENTIFIED</div>
+<div class="p-2 rounded bg-surface-container text-secondary">SAR RADAR PENETRATION: 100% CLOUDLESS</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       9. SATELLITE & SPACE TECHNOLOGY
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface-container-lowest">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<span class="text-secondary font-label-sm text-label-sm uppercase tracking-widest font-bold">Spaceborne Sensing Architecture</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Connecting Earth Observation with Intelligent Disaster Response
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Combining diverse remote sensing payloads to guarantee persistent situational awareness across night, torrential cloud bursts, and hazardous weather.
+        </p>
+</div>
+<!-- 3 Technology Deep-Dive Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Tech 1 -->
+<div class="p-space-lg rounded-xl bg-surface-container space-y-space-sm shadow-md">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[28px]">photo_camera</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Optical Satellite Imagery</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">High-resolution RGB and multi-spectral sensors provide detailed surface inspections for structural collapses, washed-out bridge decks, and stranded vehicles when daylight permits.</p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-primary">CARTOSAT-3 / SPOT / SENTINEL-2</div>
+</div>
+<!-- Tech 2 -->
+<div class="p-space-lg rounded-xl bg-surface-container space-y-space-sm shadow-md">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[28px]">radar</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Synthetic Aperture Radar (SAR)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Active microwave radar operating across C-Band and L-Band wavelengths penetrates heavy storm clouds, dense smoke, and nighttime darkness to delineate water extent flawlessly.</p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-secondary">RISAT-1A / NISAR / SENTINEL-1</div>
+</div>
+<!-- Tech 3 -->
+<div class="p-space-lg rounded-xl bg-surface-container space-y-space-sm shadow-md">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[28px]">chevron_forward</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Hyperspectral Imagery</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hundreds of contiguous narrow spectral bands identify chemical contaminant dispersions, soil moisture saturation levels, and vegetation stress for post-event sanitary triage.</p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-tertiary-container">PRISMA / ENMAP / HYP-1</div>
+</div>
+</div>
+<!-- ISRO Alignment Section -->
+<div class="p-space-lg rounded-xl bg-surface-container-high flex flex-col lg:flex-row items-center justify-between gap-space-md shadow-xl">
+<div class="space-y-space-xs max-w-3xl">
+<div class="flex items-center gap-space-xs text-primary font-telemetry-code text-telemetry-code">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>NATIONAL SPACE ALLIANCE PROTOCOL</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">
+            ISRO Disaster Management Support Programme (DMSP) &amp; NISAR Pipeline
+          </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Engineered to ingest telemetry feeds natively from ISRO Bhuvan, MOSDAC, Cartosat-3 sub-meter channels, and upcoming NASA-ISRO SAR (NISAR) sweeps for dual-frequency L/S band earth monitoring.
+          </p>
+</div>
+<div class="shrink-0 flex items-center gap-space-sm">
+<div class="px-space-md py-space-sm rounded bg-surface-container-lowest text-center">
+<div class="text-secondary font-headline-sm text-headline-sm">NISAR-READY</div>
+<div class="text-on-surface-variant font-telemetry-code text-label-sm">L &amp; S BAND SYNC</div>
+</div>
+<div class="px-space-md py-space-sm rounded bg-surface-container-lowest text-center">
+<div class="text-primary font-headline-sm text-headline-sm">&lt; 15 MIN</div>
+<div class="text-on-surface-variant font-telemetry-code text-label-sm">DOWNLINK LATENCY</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       10. COMMAND CENTRE PREVIEW
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface" id="command-centre">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs">
+<span class="text-primary font-label-sm text-label-sm uppercase tracking-widest font-bold">Tactical Commander Cockpit</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Command Centre: Unified View of the Disaster Theater
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
+          Real-time incident management dashboard designed for crisis coordinators to track triage priorities, asset dispatches, and agentic reasoning streams simultaneously.
+        </p>
+</div>
+<!-- Dashboard Mockup Frame -->
+<div class="rounded-2xl bg-surface-container-low p-space-md space-y-space-md shadow-2xl">
+<!-- Dashboard Top Incident Bar -->
+<div class="p-space-md rounded-xl bg-surface-container-high flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
+</span>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface">ACTIVE INCIDENT: CYCLONE VAJRA — DELTA SECTOR INUNDATION</div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">INCIDENT ID: #DIS-2025-089A // LOCATION: BRAHMAPUTRA BASIN</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-telemetry-code text-telemetry-code">
+<span class="px-space-sm py-1 rounded bg-error/20 text-error font-bold">SEVERITY: CRITICAL CAT-4</span>
+<span class="px-space-sm py-1 rounded bg-surface-container-lowest text-primary">T+18H POST-LANDFALL</span>
+</div>
+</div>
+<!-- 4 Metric Impact Tiles -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-md rounded-lg bg-surface-container-highest space-y-1">
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">AFFECTED POPULATION</div>
+<div class="font-headline-lg text-headline-lg text-primary">142,800</div>
+<div class="font-body-sm text-body-sm text-secondary">Verified across 38 Gram Panchayats</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-highest space-y-1">
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">SUBMERGED STRUCTURES</div>
+<div class="font-headline-lg text-headline-lg text-tertiary-container">1,840</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">412 Critical / Major Damage</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-highest space-y-1">
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">STRANDED CLUSTERS</div>
+<div class="font-headline-lg text-headline-lg text-error">42</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">High-peril rooftop beacons</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-highest space-y-1">
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">OPERATIONAL RESCUE ASSETS</div>
+<div class="font-headline-lg text-headline-lg text-secondary">38 / 12</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">38 Inflatable Boats • 12 Helos</div>
+</div>
+</div>
+<!-- Split Grid: Live Agent Execution Feed & Rescue Priority Queue -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Live AI Execution Feed -->
+<div class="lg:col-span-7 p-space-md rounded-xl bg-surface-container space-y-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2 text-primary font-headline-sm text-headline-sm">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+<span>Live AI Agent Execution Feed</span>
+</div>
+<span class="font-telemetry-code text-telemetry-code text-secondary animate-pulse">STREAMING LIVE</span>
+</div>
+<div class="space-y-space-xs font-telemetry-code text-telemetry-code">
+<div class="p-space-xs rounded bg-surface-container-lowest text-on-surface-variant flex items-start gap-2">
+<span class="text-primary font-bold">[14:02:11]</span>
+<div>
+<span class="text-primary">[DAMAGE AGENT]</span> Flagged Sector 4 bridge collapse; structural integrity rating degraded to 0.08.
+                </div>
+</div>
+<div class="p-space-xs rounded bg-surface-container-lowest text-on-surface-variant flex items-start gap-2">
+<span class="text-primary font-bold">[14:02:44]</span>
+<div>
+<span class="text-secondary">[SPATIAL REASONING]</span> Recalculated hydraulic runoff; Ambulance Unit 7 rerouted via Ridge Road (+4 min, 0% water risk).
+                </div>
+</div>
+<div class="p-space-xs rounded bg-surface-container-lowest text-on-surface-variant flex items-start gap-2">
+<span class="text-primary font-bold">[14:03:02]</span>
+<div>
+<span class="text-tertiary-container">[TRIAGE AGENT]</span> Upgraded Coastal Care Home to PRIORITY-1 based on water rise velocity (&gt;0.6m/hr).
+                </div>
+</div>
+<div class="p-space-xs rounded bg-surface-container-lowest text-on-surface-variant flex items-start gap-2">
+<span class="text-primary font-bold">[14:03:39]</span>
+<div>
+<span class="text-secondary">[MASTER ORCHESTRATOR]</span> Multi-agent consensus achieved (Score: 0.982). Incident dispatch recommendations pushed to NDRF Command.
+                </div>
+</div>
+</div>
+</div>
+<!-- Rescue Priority Queue -->
+<div class="lg:col-span-5 p-space-md rounded-xl bg-surface-container space-y-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2 text-tertiary-container font-headline-sm text-headline-sm">
+<span class="material-symbols-outlined text-[20px]">low_priority</span>
+<span>Rescue Priority Queue</span>
+</div>
+<span class="font-telemetry-code text-telemetry-code text-primary">RANKED BY PERIL</span>
+</div>
+<div class="space-y-space-xs">
+<!-- Item 1 -->
+<div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between">
+<div>
+<div class="font-headline-sm text-headline-sm text-error">#1 Coastal Care Home</div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">84 Patients • Water Level 1.9m • Helo Req.</div>
+</div>
+<span class="px-space-sm py-1 rounded bg-error/20 text-error font-telemetry-code text-telemetry-code font-bold">DISPATCHED</span>
+</div>
+<!-- Item 2 -->
+<div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between">
+<div>
+<div class="font-headline-sm text-headline-sm text-tertiary-container">#2 Ward 9 Community Shelter</div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">210 Citizens • Rations 6h remaining • Boat Unit 03</div>
+</div>
+<span class="px-space-sm py-1 rounded bg-tertiary-container/20 text-tertiary-container font-telemetry-code text-telemetry-code font-bold">EN ROUTE</span>
+</div>
+<!-- Item 3 -->
+<div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between">
+<div>
+<div class="font-headline-sm text-headline-sm text-primary">#3 Substation Island 08</div>
+<div class="font-telemetry-code text-telemetry-code text-on-surface-variant">12 Grid Engineers • Dry Perimeter • Low Drift</div>
+</div>
+<span class="px-space-sm py-1 rounded bg-surface-container text-on-surface-variant font-telemetry-code text-telemetry-code">QUEUED</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       11. TECHNOLOGY & GOOGLE ECOSYSTEM
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface-container-low" id="tech-stack">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<span class="text-secondary font-label-sm text-label-sm uppercase tracking-widest font-bold">Integration Architecture</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Built Around Intelligent Enterprise Integration
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Leveraging state-of-the-art computer vision models, agent frameworks, and Google's geospatial cloud infrastructure for operational scale.
+        </p>
+</div>
+<!-- Core AI & Google Cloud Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Item 1 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center gap-space-xs text-primary">
+<span class="material-symbols-outlined text-[24px]">view_in_ar</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Computer Vision Stack</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            YOLOv11 for high-speed object detection of stranded civilians and crafts, paired with Segment Anything Model 2 (SAM-2) for zero-shot flooded terrain mask extraction.
+          </p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-primary">YOLOv11 • SAM-2 • ViT</div>
+</div>
+<!-- Item 2 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[24px]">smart_toy</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Multimodal AI Core</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Powered by Google Gemini 1.5 Pro with million-token context windows to ingest raw multi-page disaster reports, aerial video streams, and satellite imagery concurrently.
+          </p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-secondary">GEMINI 1.5 PRO • MULTIMODAL</div>
+</div>
+<!-- Item 3 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center gap-space-xs text-tertiary-container">
+<span class="material-symbols-outlined text-[24px]">account_tree</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Multi-Agent Orchestration</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            State-machine directed multi-agent graph workflows modeled via LangGraph and AutoGen for cyclical verification, tool execution, and automated safety reviews.
+          </p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-tertiary-container">LANGGRAPH • AUTOGEN ORCHESTRATION</div>
+</div>
+<!-- Item 4 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center gap-space-xs text-primary">
+<span class="material-symbols-outlined text-[24px]">public</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Google Maps &amp; 3D Photorealistic</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Seamless integration with Google Maps Platform and 3D Photorealistic Tiles for high-fidelity terrain rendering, building height geometry, and road network routing.
+          </p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-primary">GOOGLE MAPS PLATFORM • 3D TILES</div>
+</div>
+<!-- Item 5 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[24px]">cloud</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Google Cloud Infrastructure</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Elastic compute on Google Cloud Vertex AI, Cloud Storage for terabyte EO rasters, and BigQuery GIS for sub-second spatial querying over millions of buildings.
+          </p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-secondary">VERTEX AI • BIGQUERY GIS • GCS</div>
+</div>
+<!-- Item 6 -->
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="flex items-center gap-space-xs text-tertiary-container">
+<span class="material-symbols-outlined text-[24px]">send_time_extension</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Google Workspace Automation</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Google Apps Script and Sheets pipeline triggering instant automated situational PDF briefings to agency leadership, relief supply inventories, and emergency SMS alerts.
+          </p>
+<div class="pt-space-xs font-telemetry-code text-label-sm text-tertiary-container">APPS SCRIPT • SHEETS • DRIVE API</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       12. EVALUATION & RELIABILITY
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<span class="text-primary font-label-sm text-label-sm uppercase tracking-widest font-bold">Rigorous Mission Verification</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Intelligence That Can Be Evaluated
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          In emergency management, unvalidated models cost human lives. RESQ AI is audited across seven deterministic reliability pillars.
+        </p>
+</div>
+<!-- 7 Evaluation Dimensions List -->
+<div class="space-y-space-xs">
+<!-- Dimension 1 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm">
+<span class="font-telemetry-code text-telemetry-code text-primary font-bold">DIM-01</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Spatial Accuracy &amp; IoU Benchmark</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Intersection over Union (IoU) evaluation against ground-truth surveyed water boundaries.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-secondary">METRIC: SEGMENTATION IOU &gt; 0.89</div>
+</div>
+<!-- Dimension 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm">
+<span class="font-telemetry-code text-telemetry-code text-secondary font-bold">DIM-02</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Temporal Latency Benchmark</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Total elapsed time from satellite raw downlink packet arrival to published triage action map.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-primary">METRIC: PIPELINE CYCLE &lt; 15 MIN</div>
+</div>
+<!-- Dimension 3 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm">
+<span class="font-telemetry-code text-telemetry-code text-tertiary-container font-bold">DIM-03</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Agentic Consensus Rate</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Inter-agent verification scoring requiring consensus between Vision, Damage, and Spatial agents.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-tertiary-container">METRIC: THRESHOLD &gt; 95% AGREEMENT</div>
+</div>
+<!-- Dimension 4 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm">
+<span class="font-telemetry-code text-telemetry-code text-primary font-bold">DIM-04</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Robustness Under Cloud Occlusion</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">System continuity when optical sensor feeds are 100% cloud-masked, triggering automated SAR fallback.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-secondary">METRIC: ZERO INFERENCE DROP</div>
+</div>
+<!-- Dimension 5 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm">
+<span class="font-telemetry-code text-telemetry-code text-secondary font-bold">DIM-05</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">First-Responder Usability &amp; Cognitive Load</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quantified field responder time-to-comprehension using simplified tactical map layers.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-primary">METRIC: NASA-TLX COGNITIVE TEST</div>
+</div>
+<!-- Dimension 6 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm">
+<span class="font-telemetry-code text-telemetry-code text-tertiary-container font-bold">DIM-06</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Route Traversability Feasibility Score</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Empirical validation of recommended rescue corridors against elevation, mud depth, and clearance.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-secondary">METRIC: 100% ZERO RESCUE TRAPPING</div>
+</div>
+<!-- Dimension 7 -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-sm hover:bg-surface-container transition-all">
+<div class="flex items-center gap-space-sm">
+<span class="font-telemetry-code text-telemetry-code text-primary font-bold">DIM-07</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Cross-Platform CAP Interoperability</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Full OASIS Common Alerting Protocol (CAP) compliance for instant broadcasting to civil sirens &amp; SMS.</p>
+</div>
+</div>
+<div class="font-telemetry-code text-telemetry-code text-primary-fixed-dim">METRIC: OASIS CAP v1.2 STANDARD</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       13. EXPECTED IMPACT
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface-container-lowest" id="impact">
+<div class="max-w-7xl mx-auto space-y-space-lg">
+<div class="space-y-space-xs text-center max-w-3xl mx-auto">
+<span class="text-secondary font-label-sm text-label-sm uppercase tracking-widest font-bold">Humanitarian &amp; Tactical Outcomes</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Technology That Supports Better Emergency Decisions
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Measurable shifts from reactive crisis handling to predictive, autonomous disaster management.
+        </p>
+</div>
+<!-- 6 Outcome Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">timer</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Drastic Latency Reduction</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Compresses the situational awareness cycle from 48-72 hours of manual scouting down to minutes post-downlink.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">cloud_sync</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Zero Blind Spots During Storms</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Eliminates optical cloud-cover limitations through automated SAR microwave radar extraction during the peak storm.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">High-Precision Asset Allocation</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dispatches boats and helicopters directly to verified stranded population nodes, eliminating fruitless search patrols.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">security</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Zero Secondary Rescue Casualties</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Continuous terrain elevation monitoring prevents rescue teams from entering newly submerged or structurally failing corridors.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">handshake</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Unified Inter-Agency Picture</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Provides NDRF, military airlift squadrons, district magistrates, and Red Cross teams with a single source of geospatial truth.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container space-y-space-xs shadow-md">
+<div class="w-10 h-10 rounded bg-surface-container-high flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined text-[24px]">data_thresholding</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Climate Resilience Data Archive</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Preserves precise multi-temporal impact data to inform post-disaster reconstruction and climate adaptation policy.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ====================================================================
+       14. FINAL CALL TO ACTION (CTA)
+       ==================================================================== -->
+<section class="w-full px-gutter-desktop py-space-xl bg-surface relative overflow-hidden">
+<!-- Glow Backdrop -->
+<div class="absolute inset-0 bg-gradient-to-r from-primary/10 via-secondary/10 to-transparent pointer-events-none"></div>
+<div class="max-w-5xl mx-auto p-space-xl rounded-2xl bg-surface-container-high relative z-10 text-center space-y-space-md shadow-2xl">
+<div class="inline-flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-lowest text-primary font-telemetry-code text-telemetry-code">
+<span class="h-2 w-2 rounded-full bg-primary animate-ping"></span>
+<span>CRITICAL MISSION READINESS • DEFENSE &amp; CIVIL PROTECTION</span>
+</div>
+<div class="space-y-space-xs max-w-3xl mx-auto">
+<h2 class="font-display-lg text-display-lg text-on-surface">
+          When Every Second Matters, <br/>
+<span class="text-primary-fixed-dim">Intelligence Matters.</span>
+</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Bring satellite observations, drone intelligence, and Agentic AI together to support smarter disaster assessment and emergency response orchestrations.
+        </p>
+</div>
+<div class="flex flex-wrap items-center justify-center gap-space-md pt-space-xs">
+<a class="inline-flex items-center gap-space-xs px-space-xl py-space-sm rounded bg-primary-container text-on-primary font-headline-sm text-headline-sm uppercase tracking-wider shadow-[0_0_24px_rgba(0,217,255,0.4)] hover:bg-primary transition-all" href="#command-centre">
+<span>Explore RESQ AI. Turn Data Into Decisions</span>
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+</a>
+<button class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded bg-surface-container-lowest text-secondary font-headline-sm text-headline-sm uppercase tracking-wider hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-[20px]">mark_email_read</span>
+<span>Request Agency Briefing / Demo</span>
+</button>
+</div>
+<div class="pt-space-md flex flex-wrap items-center justify-center gap-space-lg text-on-surface-variant font-telemetry-code text-telemetry-code">
+<span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>ISRO DMSP COMPATIBLE</span>
+<span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span>NASA-ISRO NISAR READY</span>
+<span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>OASIS CAP v1.2 ALERTING PROTOCOL</span>
+</div>
+</div>
+</section>
+</div></main><footer class="w-full bg-surface-container-lowest border-t border-outline-variant/30 pt-space-xl pb-space-lg text-on-surface"><div class="w-full px-gutter-desktop mx-auto"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-xl pb-space-lg border-b border-outline-variant/20"><div class="space-y-space-sm"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm uppercase font-bold text-on-surface">RESQ AI</span><span class="font-label-sm text-label-sm text-primary-fixed-dim px-1.5 py-0.5 rounded bg-primary-container/10 border border-primary-fixed-dim/30">ORBITAL DEFENSE</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">RESQ AI — Agentic AI-Powered Disaster Assessment &amp; Response System. Real-time autonomous situational awareness and orchestrations engineered for crisis responders.</p></div><div class="space-y-space-sm"><span class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold block">Navigation</span><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class="hover:text-primary transition-colors cursor-pointer">Home</li><li class="hover:text-primary transition-colors cursor-pointer">About</li><li class="hover:text-primary transition-colors cursor-pointer">Capabilities</li><li class="hover:text-primary transition-colors cursor-pointer">Technology</li><li class="hover:text-primary transition-colors cursor-pointer">Contact</li></ul></div><div class="space-y-space-sm"><span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold block">Domain Capabilities</span><ul class="space-y-space-xs font-body-sm text-body-sm text-on-surface-variant"><li>Agentic AI</li><li>Computer Vision</li><li>Remote Sensing</li><li>Geospatial Intelligence</li><li>Emergency Response Planning</li></ul></div><div class="space-y-space-sm"><span class="font-label-md text-label-md uppercase tracking-wider text-tertiary-container font-bold block">Telemetry Pipeline</span><p class="font-body-sm text-body-sm text-on-surface-variant">Integrated with ISRO Bhuvan, MOSDAC, NASA Earthdata, and Copernicus Sentinel SAR multi-spectrum constellations.</p><div class="pt-space-xs font-telemetry-code text-telemetry-code text-secondary flex items-center gap-space-xs"><span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>EARTH OBSERVATION SYNC: OPTIMAL</div></div></div><div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-outline"><p>RESQ AI is an AI-driven disaster response prototype developed for rapid emergency assessment and situational intelligence.</p><p>© 2025 RESQ AI Labs. Mission-Critical Defense Systems.</p></div></div></footer></body></html>
